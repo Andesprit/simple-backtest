@@ -10,10 +10,11 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 class BacktestConfig(BaseModel):
     """Backtest configuration with validation.
 
-    The engine models one long-only, cash-funded instrument. ``shares`` means
-    generic units, so spot stocks, ETFs, and crypto can use fractional amounts.
-    Margin, leverage, short selling, contract multipliers, funding, and FX
-    conversion are intentionally outside this accounting model.
+    The engine models one cash-funded instrument, held long or short. ``shares``
+    means generic units, so spot stocks, ETFs, and crypto can use fractional
+    amounts. Shorts are fully collateralized by account equity. Margin calls,
+    leverage, contract multipliers, and FX conversion are intentionally outside
+    this accounting model.
     """
 
     initial_capital: float = Field(
@@ -53,6 +54,19 @@ class BacktestConfig(BaseModel):
         le=1,
         allow_inf_nan=False,
         description="Optional maximum fraction of a bar's Volume available to one order",
+    )
+    short_borrow_rate: float = Field(
+        default=0.0,
+        ge=0,
+        allow_inf_nan=False,
+        description="Annual borrow fee charged on short market value at each bar close",
+    )
+    cash_rate: Union[float, str] = Field(
+        default=0.0,
+        description=(
+            "Annual interest credited on positive cash at each bar close: a fixed rate, "
+            "or the name of a data column holding each bar's annual rate"
+        ),
     )
     final_liquidation: bool = Field(
         default=False,
@@ -96,6 +110,16 @@ class BacktestConfig(BaseModel):
         """Validate n_jobs is -1 or positive."""
         if v != -1 and v < 1:
             raise ValueError("n_jobs must be -1 (all cores) or a positive integer")
+        return v
+
+    @field_validator("cash_rate")
+    @classmethod
+    def validate_cash_rate(cls, v: Union[float, str]) -> Union[float, str]:
+        """Require a finite rate or a non-empty column name."""
+        if isinstance(v, str) and not v:
+            raise ValueError("cash_rate column name must not be empty")
+        if not isinstance(v, str) and not isfinite(v):
+            raise ValueError(f"cash_rate must be finite, got {v}")
         return v
 
     @model_validator(mode="after")

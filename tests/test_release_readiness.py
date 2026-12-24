@@ -11,6 +11,8 @@ try:
 except ModuleNotFoundError:  # Python 3.10
     import tomli as tomllib
 
+from test_evidence import market
+
 import simple_backtest
 
 ROOT = Path(__file__).parents[1]
@@ -19,11 +21,38 @@ ROOT = Path(__file__).parents[1]
 def test_readme_quick_start_executes_offline(capsys):
     """Execute the actual published snippet and check its documented output."""
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    quick_start = readme.split("## 🚀 Quick Start", 1)[1].split("## 📚 Documentation", 1)[0]
+    quick_start = readme.split("## A result you can check by hand", 1)[1].split(
+        "## What it covers", 1
+    )[0]
     code = re.search(r"```python\n(.*?)```", quick_start, re.DOTALL).group(1)
     output = re.search(r"```text\n(.*?)```", quick_start, re.DOTALL).group(1)
     exec(compile(code, "README.md quick start", "exec"), {})
     assert capsys.readouterr().out == output
+
+
+def test_readme_reports_run_as_written(tmp_path, monkeypatch):
+    """Run the two report examples in order, from a price file."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    examples = readme.split("## Your own rule", 1)[1].split("## A result you can check by hand", 1)[
+        0
+    ]
+    scope = {}
+    monkeypatch.chdir(tmp_path)
+    market(400).to_csv("prices.csv", index_label="Date")
+    for code in re.findall(r"```python\n(.*?)```", examples, re.DOTALL):
+        exec(compile(code, "README.md", "exec"), scope)
+    assert "1,140 versions were tested" in (tmp_path / "best.html").read_text(encoding="utf-8")
+    assert (tmp_path / "report.html").exists()
+
+
+def test_the_page_about_changed_numbers_shows_todays_numbers(capsys):
+    page = (ROOT / "docs" / "WHY_NUMBERS_CHANGED.md").read_text(encoding="utf-8")
+    code = re.search(r"```python\n(.*?)```", page, re.DOTALL).group(1)
+    exec(compile(code, "WHY_NUMBERS_CHANGED.md", "exec"), {})
+    said = capsys.readouterr().out
+    for name, value in (("alpha", "-2.90"), ("alpha", "-1.80"), ("exposure_time", "44.90")):
+        assert value in page and re.search(rf"{name} +{re.escape(value)}\n", said)
+    assert "9409.22" in said and "8646.13" in said
 
 
 def test_release_version_is_consistent():
@@ -33,9 +62,9 @@ def test_release_version_is_consistent():
         package for package in lockfile["package"] if package["name"] == "simple-backtest"
     )
 
-    assert metadata["project"]["version"] == "0.5.0"
+    assert metadata["project"]["version"] == "0.6.0"
     assert locked_project["version"] == metadata["project"]["version"]
-    assert simple_backtest.__version__ == "0.5.0"
+    assert simple_backtest.__version__ == "0.6.0"
 
 
 def test_research_guide_executes_and_exports_portable_reports(tmp_path, monkeypatch):
@@ -56,7 +85,7 @@ def test_research_guide_executes_and_exports_portable_reports(tmp_path, monkeypa
 def test_notebooks_are_clean_and_import_public_api_names():
     notebooks = sorted((ROOT / "notebooks").glob("*.ipynb"))
 
-    assert len(notebooks) == 6
+    assert len(notebooks) == 10
     for path in notebooks:
         notebook = json.loads(path.read_text(encoding="utf-8"))
         for cell in notebook["cells"]:

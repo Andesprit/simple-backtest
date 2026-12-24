@@ -42,6 +42,7 @@ def _convert_results_to_dict(results) -> Dict[str, Dict[str, Any]]:
                 "trade_history": strategy_result.trade_history,
                 "returns": strategy_result.returns,
                 "metrics": strategy_result.metrics,
+                "metadata": strategy_result.metadata,
             }
         if results.benchmark:
             results_dict["benchmark"] = {
@@ -49,6 +50,7 @@ def _convert_results_to_dict(results) -> Dict[str, Dict[str, Any]]:
                 "trade_history": results.benchmark.trade_history,
                 "returns": results.benchmark.returns,
                 "metrics": results.benchmark.metrics,
+                "metadata": results.benchmark.metadata,
             }
         return results_dict
 
@@ -333,7 +335,7 @@ def plot_trades(results) -> Dict[str, go.Figure]:
             continue
 
         trade_history = result["trade_history"]
-        sell_trades = [t for t in trade_history if t["signal"] == "sell"]
+        sell_trades = [t for t in trade_history if t["signal"] in ("sell", "cover")]
 
         if not sell_trades:
             continue
@@ -397,13 +399,19 @@ def plot_rolling_metrics(results, window: int = 30) -> go.Figure:
         returns = result["returns"]
         color = COLORS[i % len(COLORS)]
 
+        # The same yearly scale and risk-free rate as the metrics of this run
+        facts = result.get("metadata") or {}
+        periods = facts.get("periods_per_year") or 252
+        yearly_rate = (facts.get("config") or {}).get("risk_free_rate") or 0.0
+        above = returns - ((1 + yearly_rate) ** (1 / periods) - 1)
+
         # Rolling Sharpe
-        rolling_sharpe = (returns.rolling(window).mean() / returns.rolling(window).std()) * np.sqrt(
-            252
+        rolling_sharpe = (above.rolling(window).mean() / returns.rolling(window).std()) * np.sqrt(
+            periods
         )
 
         # Rolling Volatility
-        rolling_vol = returns.rolling(window).std() * np.sqrt(252) * 100
+        rolling_vol = returns.rolling(window).std() * np.sqrt(periods) * 100
 
         # Sharpe subplot
         fig.add_trace(
@@ -588,8 +596,9 @@ def plot_strategy_trades(
         fig.add_trace(price_trace)
 
         # Separate buy and sell trades
-        buy_trades = [t for t in trade_history if t["signal"] == "buy"]
-        sell_trades = [t for t in trade_history if t["signal"] == "sell"]
+        # Markers show the order side: a cover buys, a short sells.
+        buy_trades = [t for t in trade_history if t["signal"] in ("buy", "cover")]
+        sell_trades = [t for t in trade_history if t["signal"] in ("sell", "short")]
 
         # Plot buy markers
         if buy_trades:
@@ -619,7 +628,7 @@ def plot_strategy_trades(
             sell_dates = [t["timestamp"] for t in sell_trades]
             sell_prices = [t["price"] for t in sell_trades]
             sell_shares = [t["shares"] for t in sell_trades]
-            sell_pnl = [t.get("pnl", 0) for t in sell_trades]
+            sell_pnl = [t.get("pnl") or 0 for t in sell_trades]
 
             sell_marker = go.Scatter(
                 x=sell_dates,

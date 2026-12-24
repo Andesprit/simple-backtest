@@ -12,7 +12,6 @@ from simple_backtest.core.backtest import Backtest
 from simple_backtest.optimization.base import Optimizer
 from simple_backtest.strategy.base import Strategy
 from simple_backtest.utils.logger import get_logger
-from simple_backtest.utils.validation import InsufficientHistoryError
 
 # Initialize logger
 logger = get_logger(__name__)
@@ -65,7 +64,6 @@ class GridSearchOptimizer(Optimizer):
         :param metric: Metric to optimize
         :return: DataFrame of results sorted by metric
         """
-        results = []
         param_space = self._prepare_search(param_space)
         param_names = list(param_space.keys())
         backtest = Backtest(data, config)
@@ -82,27 +80,13 @@ class GridSearchOptimizer(Optimizer):
             else param_combinations
         )
 
-        for params in iterator:
-            self.summary["attempted_evaluations"] += 1
-            self.summary["unique_candidates"] += 1
-            param_dict = dict(zip(param_names, params))
-
-            try:
-                strategy = strategy_class(**param_dict)
-            except (TypeError, ValueError) as error:
-                self._record_failure(param_dict, error)
-                if self.verbose:
-                    logger.warning(f"Invalid params {param_dict}: {error}")
-                continue
-
-            try:
-                metrics = self._run_backtest(data, config, strategy, backtest=backtest)
-            except InsufficientHistoryError as error:
-                self._record_failure(param_dict, error)
-                if self.verbose:
-                    logger.warning(f"Invalid history for params {param_dict}: {error}")
-                continue
-            results.append({**param_dict, **metrics})
+        self.summary["unique_candidates"] = combination_count
+        results = self._evaluate(
+            backtest,
+            strategy_class,
+            (dict(zip(param_names, params)) for params in iterator),
+            warn=self.verbose,
+        )
 
         return self._finish_search(
             results,

@@ -1,12 +1,5 @@
-/* Hallmark · tokens · Simple Backtest
- * theme: custom · vibe: "daylight instrument, ruled paper, one red pen"
- * paper: oklch(0.978 0.006 75) · accent: oklch(0.505 0.185 32)
- * display: JetBrains Mono · body: Familjen Grotesk
- * axes: light / mono / warm
- *
- * Every colour and font in styles.css references a token from this file.
- * Contrast verified: ink/paper 16.5 · ink-2/paper 8.9 · muted/paper 4.97
- * muted/paper-2 4.64 · accent/paper 6.05 · paper/accent 6.05 · focus/paper 6.19
+/* Tokens for the Simple Backtest site. Every colour and font in styles.css comes from here.
+ * The report page keeps its own copy in simple_backtest/report/assets/report.css.
  */
 
 :root {

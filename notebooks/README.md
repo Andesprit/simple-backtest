@@ -11,8 +11,9 @@ uv sync --extra dev --extra notebooks
 uv run python scripts/smoke_notebooks.py
 ```
 
-This executes every tutorial in a real Python kernel using 620 seeded synthetic
-candles. Only installation cells tagged `skip-execution` are skipped, so the
+This executes every tutorial in a real Python kernel using seeded synthetic
+candles (620 per tutorial; more for the Timestral, strategy lab, slope and strategy plan tutorials,
+which test several years). Only installation cells tagged `skip-execution` are skipped, so the
 checkout under test is not replaced by the published package. Executed copies
 and failure output are saved to `build/notebooks/`; source notebooks stay clean.
 To check one tutorial, pass its path to the script.
@@ -105,6 +106,64 @@ Advanced parameter optimization techniques:
 
 **Prerequisites:** 01_basic_usage
 **Duration:** 30-40 minutes
+**Difficulty:** Advanced
+
+---
+
+### 7. [Forecasting Bitcoin with Timestral](07_timestral_bitcoin.ipynb)
+Test Mistral's Timestral forecasting model as a Bitcoin strategy:
+- Batch forecasts for every day without look-ahead
+- Measuring forecast skill before backtesting
+- Direction and risk-sizing strategies against buy-and-hold
+- A naive volatility baseline and a robustness grid
+- Band fades, breakouts, weekly forecasts and trend filters
+- A year-by-year test: does any idea beat buy-and-hold in each of the last three years?
+
+Needs the model package, which brings in torch:
+`pip install git+https://github.com/mistralai/timestral.git`
+
+**Prerequisites:** 01_basic_usage, 04_ml_strategies
+**Duration:** 15-20 minutes
+**Difficulty:** Advanced
+
+---
+
+### 8. [Bitcoin Strategy Lab](08_bitcoin_strategy_lab.ipynb)
+Score about 25 Bitcoin ideas month by month:
+- Trend, long/short, mean reversion, volatility and calendar rules
+- A stock-market risk filter using SPY
+- Walk-forward logistic regression and gradient boosting
+- Monthly win rates against buy-and-hold, split into two periods to avoid luck
+
+**Prerequisites:** 01_basic_usage, 04_ml_strategies
+**Duration:** 15-20 minutes
+**Difficulty:** Advanced
+
+---
+
+### 9. [Slope Strategy with Adaptive Thresholds](09_slope_strategy.ipynb)
+Trade hourly Bitcoin on the steepness of its price slope:
+- Rolling least-squares slope of the log price
+- Thresholds scaled by a weighted mix of last-hour, last-week and last-month volatility
+- Hourly candles since 2017 from Binance's free public market-data API
+- Grid search on 2017-2021, one honest run on 2022-2026
+- Which windows and weights matter in both periods
+
+**Prerequisites:** 01_basic_usage, 06_advanced_optimization
+**Duration:** 15-20 minutes
+**Difficulty:** Advanced
+
+---
+
+### 10. [Strategy Plan: SPYG, SMH, Bitcoin, Gold and BTGD](10_multi_asset_strategy_plan.ipynb)
+Run one fixed research plan across five assets:
+- Trend, volatility, dip-buying and asset-specific signals (real yields, dollar, MVRV, Mayer multiple, relative strength)
+- Fixed and ATR trailing stops on every strategy, and idle cash earning T-bill interest
+- Development years to choose, test years run once, then 1.5x and 2x leverage
+- Robustness checks, and BTGD compared with a plain bitcoin + gold mix
+
+**Prerequisites:** 08_bitcoin_strategy_lab, 09_slope_strategy
+**Duration:** 20-30 minutes
 **Difficulty:** Advanced
 
 ---
@@ -257,7 +316,7 @@ After completing the notebooks:
 
 1. **Build your own strategy** - Combine techniques you've learned
 2. **Optimize parameters** - Find the best settings for your strategy
-3. **Test on different spot instruments** - Respect the long-only, cash-funded scope
+3. **Test on different spot instruments** - Respect the single-asset, cash-funded scope
 4. **Paper trade** - Test in real-time without risk
 5. **Share your results** - Help others learn from your experience
 

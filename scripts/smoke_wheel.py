@@ -16,7 +16,7 @@ def main() -> None:
     package_path = Path(simple_backtest.__file__).resolve()
     if "site-packages" not in package_path.parts:
         raise RuntimeError(f"Expected installed wheel import, got {package_path}")
-    if simple_backtest.__version__ != "0.5.0":
+    if simple_backtest.__version__ != "0.6.0":
         raise RuntimeError(f"Unexpected installed version {simple_backtest.__version__}")
     if version("simple-backtest") != simple_backtest.__version__:
         raise RuntimeError("Wheel metadata and package API versions do not match")

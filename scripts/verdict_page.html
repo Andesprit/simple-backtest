@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="We ran the Simple Backtest report on markets where the truth is known and counted how often its verdict was right, not sure, and wrong."
+    />
+    <meta name="theme-color" content="#faf7f3" />
+    <meta property="og:title" content="How often is the verdict right? | Simple Backtest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://simple-backtest.andesprit.com/verdict.html" />
+    <title>How often is the verdict right? | Simple Backtest</title>
+    <link rel="canonical" href="https://simple-backtest.andesprit.com/verdict.html" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <header class="nav">
+      <a class="nav__wordmark" href="./">
+        <svg class="nav__mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
+          <path d="M4 15.5c2 1.6 3.6 3.8 4.8 6.2C12 14 16.5 8 24 3.5" />
+        </svg>
+        <span>simple-backtest</span>
+      </a>
+      <a class="nav__cta" href="https://github.com/Andesprit/simple-backtest">
+        Source <span aria-hidden="true">↗</span>
+      </a>
+    </header>
+
+    <main id="main-content" class="study">
+      <h1 class="study__title">How often is the verdict right?</h1>
+      <p class="study__lede">
+        A report that judges strategies should be judged too. We built markets where we know the
+        truth, tested strategies on them {{runs}} times, and counted what the report said.
+      </p>
+      <p class="study__result">
+        <b>{{share}}</b>
+        <span>of the useless strategies were told that they hold up, in the kind where the report did worst.</span>
+      </p>
+      <p class="study__key" aria-hidden="true">
+        <span><i class="right"></i>right</span>
+        <span><i class="unsure"></i>not sure, it said “not proven”</span>
+        <span><i class="wrong"></i>wrong</span>
+      </p>
+
+{{tables}}
+
+      <section class="case">
+        <h2>What you should know</h2>
+        <ul class="study__notes">
+          <li>
+            <b>It is careful, so it misses good strategies.</b> A small real edge does not show in
+            ten years of prices. The report then mostly says “not proven”. More history helps.
+          </li>
+          <li>
+            <b>It cannot count tries you do not mention.</b> Pick the best of 300 useless versions,
+            say nothing, and in long rising markets {{hidden}} are told that they hold up. The report
+            then only says how many tries would make the result worthless. So give it the search.
+          </li>
+          <li>
+            <b>Long rising markets are the hardest.</b> A rule that owns the market almost all the
+            time looks good there without any skill. We put that case in the table on purpose.
+          </li>
+          <li>
+            <b>These markets are invented.</b> They have calm and wild times and sudden jumps, about
+            16% movement a year. Real markets can be stranger. A right verdict about the past is
+            still not a promise.
+          </li>
+        </ul>
+      </section>
+
+      <section class="case">
+        <h2>What this study changed</h2>
+        <p>
+          Early runs found weak spots in the report, so we fixed them and ran everything again on
+          new markets. The table above is the last run.
+        </p>
+        <table>
+          <thead>
+            <tr><th scope="col">What the report said</th><th scope="col">Before</th><th scope="col">Now</th></tr>
+          </thead>
+          <tbody>
+            {{changes}}
+          </tbody>
+        </table>
+        <p class="study__more">
+          <a class="link" href="https://github.com/Andesprit/simple-backtest/blob/main/docs/VERDICT_STUDY.md">How it was done, and how to repeat it</a>
+        </p>
+      </section>
+    </main>
+
+    <footer class="colophon">
+      <p class="colophon__line">
+        <a class="link" href="./">Home</a>
+        <a class="link" href="report.html">A whole report</a>
+        <a class="link" href="https://github.com/Andesprit/simple-backtest">GitHub</a>
+      </p>
+      <p class="colophon__note">
+        A simulation on past prices is not advice and does not promise any future result.
+      </p>
+      <p class="colophon__line"><a class="andesprit-footer-link" href="https://andesprit.com" lang="en"><img class="andesprit-footer-logo" src="assets/andesprit-mark-light.svg" width="24" height="24" alt="" aria-hidden="true" /><span>copyright andesprit</span></a></p>
+    </footer>
+  </body>
+</html>

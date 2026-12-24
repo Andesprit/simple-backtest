@@ -4,10 +4,12 @@ Simple Backtest is strictly a historical backtesting library. It does not
 connect to brokers, route live orders, manage credentials, or autonomously
 trade. Those capabilities are intentionally outside the project.
 
-## What 0.5.0 is prepared to claim
+## What 0.6.0 is prepared to claim
 
-- Deterministic, prior-bar strategy evaluation for one long-only,
-  cash-funded instrument.
+- Deterministic, prior-bar strategy evaluation for one cash-funded instrument,
+  held long or short.
+- Fully collateralized short selling with an optional flat borrow fee, and
+  stop-loss exits with an explicit gap rule.
 - FIFO position accounting with entry and exit commission allocation.
 - Explicit mark-to-market or final-liquidation policy.
 - Optional deterministic spread, slippage, and static bar-volume constraints.
@@ -23,14 +25,15 @@ or likely to perform in the future.
 ## What the simulation does not establish
 
 - Input features are free of look-ahead, survivorship, selection, or corporate
-  action bias. The engine hides the execution bar, but it cannot audit columns
-  supplied by the user.
+  action bias. The engine hides the execution bar. The report can catch a column
+  or outside prices that move with the next price, but it cannot audit how they were made.
 - Results survive regime changes, multiple-testing bias, or live market
   microstructure.
 - A static basis-point cost and volume cap reproduce queues, latency, partial
   fills across bars, exchange rejections, halts, or order types.
-- Taxes, dividends, splits, borrow, margin, leverage, funding, FX conversion,
-  contract multipliers, or multi-asset portfolio interactions are modeled.
+- Taxes, dividends, splits, borrow availability, margin calls, leverage,
+  funding, FX conversion, contract multipliers, or multi-asset portfolio
+  interactions are modeled.
 
 ## Decisions outside this library
 
@@ -59,6 +62,33 @@ neither boundary is rounded to a bar outside the requested interval.
 Trade records are compact by default. Full open-position snapshots require
 `record_position_snapshots=True` and can use quadratic storage when many lots
 accumulate. These snapshots are historical copies, not live portfolio references.
+
+## Short selling, stops, and the fast path
+
+Short value cannot exceed account equity when a short is opened. Nothing forces
+a cover afterwards: there are no margin calls, so equity can fall below zero if
+the price rises far enough. `short_borrow_rate` charges a flat annual rate on
+closing short value at every bar; it does not model hard-to-borrow names,
+recalls, or dividends owed on shorted shares.
+
+A stop is checked against each bar's High and Low. It fills at the stop price,
+or at the Open when the bar gaps beyond it, plus configured costs. OHLC bars do
+not show the order of prices inside a bar, so the engine assumes an open fill
+comes before the bar's range and every other fill price comes after it.
+
+`VectorStrategy` receives the whole price table in one call. The engine delays
+its signals by one bar. The engine itself does not notice look-ahead inside the
+signal calculation, such as shifting data backwards or normalizing with full-sample
+statistics; `check_lookahead()` and the report test for it by hiding later prices. Its fills use the same order and portfolio code as the per-bar
+engine, and tests require both engines to produce equal results for the same
+rule.
+
+## The report's judgement
+
+The one-page report asks whether a result could be luck, look-ahead, or tuning. Its limits
+are rules of thumb. Passing every question means nothing was found on these prices, not
+that the strategy works. The report counts only the versions it is told about. [How often is the
+verdict right?](VERDICT_STUDY.md) shows how it behaves on markets with a known truth.
 
 ## Research reports
 

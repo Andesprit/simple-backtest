@@ -99,37 +99,38 @@ class RandomSearchOptimizer(Optimizer):
         backtest = Backtest(data, config)
         iterator = tqdm(indices, desc="Random Search") if self.verbose else indices
 
-        for index in iterator:
+        def candidate(index: int) -> Dict[str, Any]:
             param_dict = {}
             for name in reversed(param_names):
                 index, offset = divmod(index, len(param_space[name]))
                 param_dict[name] = param_space[name][offset]
+            return param_dict
+
+        if self.repeats == 1:
+            results = self._evaluate(
+                backtest, strategy_class, (candidate(index) for index in iterator)
+            )
+            iterator = []
+
+        for index in iterator:
+            param_dict = candidate(index)
             for trial in range(self.repeats):
                 self.summary["attempted_evaluations"] += 1
-                seed = config.random_seed
-                trial_config = config
-                if self.repeats > 1:
-                    seed = self._random.randrange(2**32)
-                    trial_config = config.model_copy(update={"random_seed": seed})
+                seed = self._random.randrange(2**32)
+                trial_config = config.model_copy(update={"random_seed": seed})
                 try:
                     strategy = strategy_class(**param_dict)
                 except (TypeError, ValueError) as error:
                     self._record_failure(param_dict, error)
                     continue
                 try:
-                    metrics = self._run_backtest(
-                        data,
-                        trial_config,
-                        strategy,
-                        backtest=backtest if self.repeats == 1 else None,
-                    )
+                    metrics = self._run_backtest(data, trial_config, strategy)
                 except InsufficientHistoryError as error:
                     self._record_failure(param_dict, error)
                     continue
-                row = {**param_dict, **metrics}
-                if self.repeats > 1:
-                    row.update(trial=trial + 1, simulation_seed=seed)
-                results.append(row)
+                results.append(
+                    {**param_dict, **metrics, "trial": trial + 1, "simulation_seed": seed}
+                )
 
         return self._finish_search(
             results,

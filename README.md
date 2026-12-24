@@ -1,128 +1,78 @@
-<div align="center">
-
 # Simple Backtest
 
-**A small, transparent backtesting framework for long-only strategies**
+[![CI](https://github.com/Andesprit/simple-backtest/actions/workflows/ci.yml/badge.svg)](https://github.com/Andesprit/simple-backtest/actions/workflows/ci.yml)
 
-[![Python Version](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Code style: ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg)](https://github.com/astral-sh/ruff)
-[![CI](https://github.com/LGuillermoAngaritaG/simple-backtest/actions/workflows/ci.yml/badge.svg)](https://github.com/LGuillermoAngaritaG/simple-backtest/actions/workflows/ci.yml)
+Test a trading rule on past prices, in Python. You get one page that shows what would have
+happened, compares it with buying and holding, and says when the result is probably luck.
 
-[Features](#-features) • [Installation](#-installation) • [Quick Start](#-quick-start) • [Documentation](#-documentation) • [Examples](#-examples)
+[![Top of a report: the verdict "Not proven", the numbers beside buying and holding, and the account over time](https://raw.githubusercontent.com/Andesprit/simple-backtest/main/docs/report.png)](https://simple-backtest.andesprit.com/report.html)
 
-</div>
+This report is real library output on daily Bitcoin prices. [Open it](https://simple-backtest.andesprit.com/report.html).
 
----
-
-## 📖 About
-
-Simple Backtest is a Python framework designed to make backtesting trading strategies straightforward and accessible. Whether you're testing a simple moving average crossover or a complex machine learning model, Simple Backtest provides the tools you need.
-
-**Key Philosophy**: Bring your own data from any library, API, or file. The
-package deliberately provides no market-data source. Inherit from `Strategy`,
-`Commission`, or `Optimizer` to supply custom behavior; the built-in classes
-and examples are starting points.
-
-Simple Backtest is strictly a simulation library. It does not connect to brokers,
-route orders, manage live risk, or operate trading accounts. Read the
-[simulation scope and limitations](docs/SIMULATION_SCOPE.md) before using its
-results to inform financial decisions.
-
-## ✨ Features
-
-<table>
-<tr>
-<td width="50%">
-
-### 🚀 Performance
-- **Parallel Execution**: Test multiple strategies simultaneously
-- **Optimized Core**: Fast backtesting engine with efficient portfolio tracking
-- **Efficient Accounting**: Constant-time position totals and optional strategy parallelism
-
-</td>
-<td width="50%">
-
-### 📊 Analytics
-- **20+ Metrics**: Sharpe, Sortino, Calmar, Win Rate, etc.
-- **Benchmark Comparison**: Alpha, Beta, Information Ratio
-- **Interactive Visualizations**: Plotly-powered charts
-
-</td>
-</tr>
-<tr>
-<td width="50%">
-
-### 🎯 Design
-- **Clean Architecture**: Strategy Pattern for extensibility
-- **Type Safety**: Pydantic validation for configurations
-- **Explicit Scope**: One long-only, cash-funded instrument per backtest
-
-</td>
-<td width="50%">
-
-### 🔧 Flexibility
-- **Custom Strategies**: Easy inheritance model
-- **Commission Models**: Percentage, flat, tiered, custom
-- **Parameter Optimization**: Grid search, random search, walk-forward
-
-</td>
-</tr>
-</table>
-
-### Supported Assets
-
-Works with one OHLC(V) price series at a time. The accounting model supports
-long-only, cash-funded spot instruments; it does not model short selling,
-margin, leverage, borrowing, contract multipliers, funding, or FX conversion.
-
-| Asset Type | Support | Notes |
-|------------|---------|-------|
-| 📈 **Stocks** | ✅ Supported | Long-only; fractional or whole shares |
-| ₿ **Spot crypto** | ✅ Supported | Long-only fractional units |
-| 📊 **ETFs** | ✅ Supported | Same accounting as stocks |
-| 💱 **Forex** | ⚠️ Price signals only | No lots, leverage, rollover, or currency conversion |
-| 🛢️ **Commodities** | ⚠️ Price signals only | No physical/contract mechanics |
-| 📉 **Futures** | ❌ Accounting unsupported | No margin, multipliers, expiry, or roll logic |
-| 📊 **Options** | ❌ No | Requires Greeks, strikes, expiration |
-
-## 📓 Examples
-
-### Interactive Notebooks
-
-Explore comprehensive examples in Jupyter notebooks. Click "Open in Colab" to run them directly in your browser:
-
-| Notebook | Description | Colab Link |
-|----------|-------------|------------|
-| **01_basic_usage.ipynb** | Introduction, data loading, commission setup, strategy comparison | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/LGuillermoAngaritaG/simple-backtest/blob/main/notebooks/01_basic_usage.ipynb) |
-| **02_candle_strategies.ipynb** | Candlestick patterns (Engulfing, Hammer, Doji, etc.) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/LGuillermoAngaritaG/simple-backtest/blob/main/notebooks/02_candle_strategies.ipynb) |
-| **03_ta_strategies.ipynb** | Technical indicators (RSI, MACD, Bollinger Bands, etc.) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/LGuillermoAngaritaG/simple-backtest/blob/main/notebooks/03_ta_strategies.ipynb) |
-| **04_ml_strategies.ipynb** | Machine learning strategies (Logistic Regression, Random Forest, Gradient Boosting) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/LGuillermoAngaritaG/simple-backtest/blob/main/notebooks/04_ml_strategies.ipynb) |
-| **05_commission_usage.ipynb** | Commission models comparison and custom implementations | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/LGuillermoAngaritaG/simple-backtest/blob/main/notebooks/05_commission_usage.ipynb) |
-| **06_advanced_optimization.ipynb** | Grid search, random search, walk-forward optimization | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/LGuillermoAngaritaG/simple-backtest/blob/main/notebooks/06_advanced_optimization.ipynb) |
-
-
-## 📦 Installation
+## Start
 
 ```bash
-# Using pip
 pip install simple-backtest
-
-# Using uv (recommended)
-uv add simple-backtest
-
-# From source
-git clone https://github.com/LGuillermoAngaritaG/simple-backtest.git
-cd simple-backtest
-uv sync --extra dev --extra notebooks
+python -m simple_backtest --open               # a report on invented prices
+python -m simple_backtest prices.csv --open    # a moving-average rule on your prices
 ```
 
-**Requirements**: Python 3.10+
+Python 3.10 or newer. The file is a CSV with a date column and Open, High, Low, Close, as most
+data sellers export it. Commas in the numbers, time zones, missing days, and doubled days are
+fine: it tells you what it changed. A price jump that looks like a stock split stops with a question.
 
-## 🚀 Quick Start
+## Your own rule
 
-This example runs offline after installing `simple-backtest`. Its synthetic prices
-make the output reproducible; they are not historical investment performance.
+Return what you want to hold at the end of each bar: 1 is all in, 0 is out, -1 is short. The
+library trades it on the next bar and pays the costs.
+
+```python
+from simple_backtest import Backtest, BacktestConfig, VectorStrategy, read_prices
+
+class Trend(VectorStrategy):
+    def signals(self, data):
+        close = data["Close"]
+        return (close > close.rolling(100).mean()).astype(float)
+
+prices = read_prices("prices.csv")   # or any DataFrame with a date index
+config = BacktestConfig(initial_capital=10_000, lookback_period=100, slippage_bps=5)
+results = Backtest(prices, config).run([Trend()])
+
+results.report("report.html")
+```
+
+The best thing the report can say is "Holds up so far." We
+[tested that verdict](https://github.com/Andesprit/simple-backtest/blob/main/docs/VERDICT_STUDY.md) on
+markets where the truth is known.
+
+The report is one HTML file. It opens without internet, prints cleanly, and works on a phone.
+
+## Many versions
+
+```python
+from simple_backtest import GridSearchOptimizer, VectorStrategy
+
+class Cross(VectorStrategy):
+    def __init__(self, fast=10, slow=50):
+        super().__init__()
+        self.fast, self.slow = fast, slow
+
+    def signals(self, data):
+        close = data["Close"]
+        return (close.rolling(self.fast).mean() > close.rolling(self.slow).mean()).astype(float)
+
+search = GridSearchOptimizer(verbose=False).optimize(
+    prices, config, Cross, {"fast": list(range(2, 40)), "slow": list(range(40, 100, 2))}
+)
+best = Cross(int(search.fast[0]), int(search.slow[0]))
+Backtest(prices, config).run([best]).report("best.html", search=search)
+```
+
+A search like this takes about a second or less; [PERF.md](https://github.com/Andesprit/simple-backtest/blob/main/PERF.md)
+has the measurements. Give the search to the report. It counts every version you tried and
+marks the winner down for it.
+
+## A result you can check by hand
 
 ```python
 import pandas as pd
@@ -151,436 +101,38 @@ Final value: $1025.00
 Total return: 2.50%
 ```
 
-The strategy buys one share at the second bar's $100 open. The remaining $900
-cash plus that share at the final $125 close gives $1,025. Replace `data` with
-your own OHLC DataFrame; add Volume when using volume participation limits.
-For moving-average examples below, supply enough rows for their lookback windows.
+One share is bought at the second bar's open, for $100. The other $900 plus that share at the
+last close of $125 makes $1,025.
 
-## 📚 Documentation
+## What it covers
 
-### Creating a Custom Strategy
+- One instrument per test, long or short, paid with your own money. Stocks, ETFs, and spot crypto fit.
+- Fees, spread, slippage, volume limits, stop-losses, interest on cash, and the cost of borrowing shorts.
+- Rules written bar by bar or for the whole history at once.
+- Grid search, random search, and walk-forward tests.
 
-Implement your own strategy by inheriting from `Strategy` and defining the `predict()` method:
+It does not cover futures, options, leverage, margin calls, taxes, or portfolios of several
+instruments. It has no price data, connects to no broker, and places no orders. A good result
+on past prices does not promise a future one.
 
-```python
-from simple_backtest import Strategy
+## Documentation
 
-class MyStrategy(Strategy):
-    """Custom trading strategy."""
+- [Guide](https://github.com/Andesprit/simple-backtest/blob/main/docs/GUIDE.md): the report, strategies, shorts and stops, optimizers, costs, timing, metrics
+- [Simulation scope](https://github.com/Andesprit/simple-backtest/blob/main/docs/SIMULATION_SCOPE.md): what the numbers mean and what they leave out
+- [Reproducible research](https://github.com/Andesprit/simple-backtest/blob/main/docs/REPRODUCIBLE_RESEARCH.md): seeds, walk-forward reports, JSON exports
+- [Ten notebooks](https://github.com/Andesprit/simple-backtest/tree/main/notebooks), from first steps to machine learning
+- [Why your numbers changed](https://github.com/Andesprit/simple-backtest/blob/main/docs/WHY_NUMBERS_CHANGED.md), if you come from an older version
+- [Changelog](https://github.com/Andesprit/simple-backtest/blob/main/CHANGELOG.md)
 
-    # The engine and optimizers reject configurations with shorter lookbacks.
-    required_history = 20
-
-    def __init__(self, threshold=100, name=None):
-        super().__init__(name=name or "MyStrategy")
-        self.threshold = threshold
-
-    def predict(self, data, trade_history):
-        """Generate trading signal.
-
-        Args:
-            data: OHLCV DataFrame with lookback window
-            trade_history: List of past trades
-
-        Returns:
-            Dict with keys: signal ("buy"/"hold"/"sell"), size, order_ids
-        """
-        current_price = data['Close'].iloc[-1]
-
-        # Simple logic: buy below threshold, sell above
-        if current_price < self.threshold and not self.has_position():
-            return self.buy(10)  # Buy 10 shares
-        elif current_price > self.threshold * 1.2 and self.has_position():
-            return self.sell_all()  # Sell all positions
-        else:
-            return self.hold()  # Do nothing
-```
-
-**Strategy Helper Methods:**
-- `self.has_position()` - Check if holding any shares
-- `self.get_position()` - Get current share count
-- `self.get_cash()` - Get available cash
-- `self.get_portfolio_value()` - Get total portfolio value
-- `self.buy(shares)` - Return buy signal
-- `self.sell(shares)` - Return sell signal
-- `self.sell_all()` - Sell all positions
-- `self.buy_percent(percent)` - Buy shares worth % of portfolio
-- `self.buy_cash(amount)` - Buy shares worth specific amount
-- `self.buy_budget(amount)` - Spend at most this amount, including fees and slippage
-
-### Configuration Presets
-
-Quick configurations for common scenarios:
-
-```python
-from simple_backtest import BacktestConfig
-
-# Zero commission (for testing)
-config = BacktestConfig.zero_commission(initial_capital=10000)
-
-# Dense bar-data preset (not a latency/order-book HFT simulator)
-config = BacktestConfig.high_frequency(initial_capital=100000)
-
-# Swing trading (longer lookback, typical retail commission)
-config = BacktestConfig.swing_trading(initial_capital=10000)
-
-# Low percentage commission preset (0.01%)
-config = BacktestConfig.low_commission(initial_capital=10000)
-```
-
-### Comparing Multiple Strategies
-
-```python
-from simple_backtest import (
-    Backtest,
-    BacktestConfig,
-    MovingAverageStrategy,
-    BuyAndHoldStrategy,
-    DCAStrategy
-)
-
-# Create strategies
-strategies = [
-    MovingAverageStrategy(short_window=10, long_window=30, shares=10),
-    BuyAndHoldStrategy(shares=50),
-    DCAStrategy(investment_amount=500, interval_days=30)
-]
-
-# Run backtest
-config = BacktestConfig.default(initial_capital=10000)
-backtest = Backtest(data, config)
-results = backtest.run(strategies)
-
-# Compare strategies
-comparison = results.compare()
-print(comparison)
-
-# Get best strategy
-best = results.best_strategy('sharpe_ratio')
-print(f"Best: {best.name} (Sharpe: {best.metrics['sharpe_ratio']:.2f})")
-
-# Visualize
-results.plot_comparison().show()
-```
-
-### Parameter Optimization
-
-Find optimal strategy parameters using built-in optimizers:
-
-```python
-from simple_backtest import GridSearchOptimizer, BacktestConfig
-
-# Define parameter space
-param_space = {
-    'short_window': [5, 10, 15, 20],
-    'long_window': [30, 40, 50, 60],
-    'shares': [10]
-}
-
-# Run optimization
-optimizer = GridSearchOptimizer(verbose=True)
-results = optimizer.optimize(
-    data=data,
-    config=BacktestConfig.default(lookback_period=60),
-    strategy_class=MovingAverageStrategy,
-    param_space=param_space,
-    metric='sharpe_ratio'
-)
-
-# View top results
-print(results.head(5))
-```
-
-**Available Optimizers:**
-- `GridSearchOptimizer` - Exhaustive search (best for small spaces)
-- `RandomSearchOptimizer` - Random sampling (faster for large spaces)
-- `WalkForwardOptimizer` - Expanding training windows with chronological out-of-sample folds
-
-Set each strategy's `required_history` to the minimum number of rows its
-indicators need. Optimizers record parameter combinations that exceed
-`lookback_period` as failed candidates instead of running invalid simulations.
-Random search samples without replacement, up to `n_iter` unique combinations;
-duplicate parameter values are removed and empty candidate lists are rejected.
-Use an explicit `random_state` for reproducible candidate selection. Set
-`BacktestConfig(random_seed=42)` and use `self.rng` in stochastic strategies.
-`RandomSearchOptimizer(repeats=3, random_state=42)` runs three independently
-seeded trials per candidate and includes `trial` and `simulation_seed` columns.
-Repeated trials are ranked individually, so inspect their distribution before
-choosing parameters. `optimizer.summary` reports attempted evaluations, unique
-candidates, failures, and excluded undefined objectives.
-
-`WalkForwardOptimizer.optimize()` still returns a chronological DataFrame.
-Use `optimize_report()` for selected parameters, strategy and benchmark equity,
-trades, and diagnostics for each fold. Every test fold starts with fresh initial
-capital and empty positions; aggregate metrics summarize independent folds and
-do not represent a continuous portfolio.
-
-See the executable [research guide](docs/REPRODUCIBLE_RESEARCH.md) for seeded
-experiments, detailed walk-forward reports, and JSON exports.
-
-### Custom Commission Models
-
-Create custom commission structures:
-
-```python
-from simple_backtest import Commission
-
-class TieredWithMinimum(Commission):
-    """Tiered commission with minimum fee."""
-
-    def __init__(self):
-        super().__init__(name="TieredMin")
-
-    def calculate(self, shares, price):
-        trade_value = shares * price
-
-        if trade_value < 1000:
-            commission = max(trade_value * 0.002, 1.0)  # 0.2%, min $1
-        elif trade_value < 10000:
-            commission = trade_value * 0.001  # 0.1%
-        else:
-            commission = trade_value * 0.0005  # 0.05%
-
-        return commission
-
-# Pass custom behavior explicitly to Backtest
-from simple_backtest import Backtest, BacktestConfig
-
-config = BacktestConfig.default(
-    commission_type="custom",
-    commission_value=0.0,
-)
-backtest = Backtest(data, config, commission_calculator=TieredWithMinimum())
-results = backtest.run([strategy])
-```
-
-Custom commission callbacks must be deterministic and side-effect free because
-the engine evaluates them for benchmark affordability as well as strategy fills.
-Budget sizing uses bisection and requires total cost (quantity times price plus
-commission) to be nondecreasing with quantity. The built-in fee models satisfy
-this requirement.
-
-For a custom execution price, set `execution_price="custom"` and pass
-`execution_price_extractor=` to `Backtest`. Strategy exceptions raise with
-strategy/date/stage context by default; use `error_policy="continue"` only when
-you intentionally want structured diagnostics in `StrategyResult.errors`.
-
-### Execution and Timing Assumptions
-
-Signals receive only rows strictly before the execution bar. Inside `predict()`,
-portfolio valuation and the `buy_cash()` / `buy_percent()` sizing helpers use the
-last available close. They never use the execution bar's price. These helpers
-produce fixed share quantities: price gaps, fees, or slippage can make an order
-unaffordable, in which case it is rejected. Trade callbacks receive completed fills. Orders fill at the
-configured bar price (`open`, `close`, `typical`, or `custom`). The legacy
-`vwap` option remains as a deprecated alias for the OHLC typical price
-`(high + low + close) / 3`; one OHLCV bar is not enough to calculate true VWAP.
-
-Use `buy_budget(amount)` to request a spending cap instead of a fixed quantity.
-The engine sizes it at execution, including commission, spread, and slippage,
-without exposing the execution price to `predict()`. Cash and volume limits can
-reduce the fill. DCA uses budget orders, so its `investment_amount` now includes
-fees and can invest the remaining cash without an avoidable rejection.
-
-`StrategyResult.order_outcomes` records each non-hold attempt with its requested
-shares or budget, filled shares, `filled` / `partial` / `rejected` status, and a
-reason such as `insufficient_cash`, `insufficient_shares`, `zero_volume`,
-`volume_limit`, or `zero_size`. Rejections are ordinary execution outcomes;
-invalid predictions and callback failures follow `error_policy` and appear in
-`errors` when continuing is enabled.
-
-Execution realism is deterministic and opt-in:
-
-```python
-config = BacktestConfig.default(
-    slippage_bps=5,                 # adverse to both buys and sells
-    spread_bps=10,                  # half-spread applied in each direction
-    max_volume_participation=0.05,  # at most 5% of the execution bar's volume
-    final_liquidation=True,         # attempt to close on the final bar
-)
-```
-
-When volume participation caps an order, only the capped quantity is filled and
-the unfilled remainder is cancelled; the engine does not maintain resting
-orders. `final_liquidation=False` is the default, so open positions remain
-marked to the final close. Enabling it applies the same cost and volume rules to
-both strategies and the benchmark.
-
-Equity is marked at each bar's Close, independently of the chosen execution
-price. `portfolio_values` starts with a cash-only baseline at the timestamp of
-the last bar before trading. `returns` therefore includes the first trading
-bar's costs and price movement. The baseline is excluded from exposure time.
-Only bars inside the requested trading interval can execute orders.
-
-Trade records contain cash and `total_shares` after each fill. Set
-`record_position_snapshots=True` to also include the full `positions` dictionary
-in each trade. This optional detail can require quadratic storage for strategies
-that accumulate many lots; the default keeps records compact.
-
-Annualized metrics infer observations per year from the data's timestamp span.
-For short, irregular, or mixed-frequency data, set `periods_per_year`
-explicitly. DCA intervals are measured from successful fills, not rejected or
-zero-sized attempts.
-
-### Logging Control
-
-Control framework verbosity:
-
-```python
-from simple_backtest.utils import setup_logging, disable_logging, enable_debug_logging
-import logging
-
-# Default: WARNING level (minimal output)
-
-# For verbose output during optimization
-setup_logging(level=logging.INFO)
-
-# For debugging issues
-enable_debug_logging()
-
-# To suppress all output
-disable_logging()
-```
-
-## 📊 Performance Metrics
-
-The framework calculates 20+ metrics automatically:
-
-Sortino uses the root mean square shortfall below the periodic risk-free target,
-including zero shortfalls for observations above target. With no downside its
-denominator is zero and the ratio is `NaN`. Optimizer rankings and best/worst
-selection exclude undefined (`NaN`) objectives; selection raises if all values
-are undefined. Legitimate infinite metrics, such as profit factor with gains
-and no losses, remain rankable.
-
-### Returns
-- Total Return (%)
-- CAGR (Compound Annual Growth Rate)
-
-### Risk Metrics
-- Volatility (annualized standard deviation)
-- Sharpe Ratio (risk-adjusted return)
-- Sortino Ratio (downside risk-adjusted return)
-- Calmar Ratio (return vs max drawdown)
-- Max Drawdown (%)
-- Max Drawdown Duration
-
-### Trade Statistics
-- Total Trades
-- Win Rate (%)
-- Profit Factor
-- Trade Expectancy
-- Average Win / Average Loss
-
-### Benchmark Comparison
-- Alpha (excess return vs benchmark)
-- Beta (correlation with benchmark)
-- Information Ratio
-
-
-## 🛠️ Development
-
-### Setup Development Environment
+## Development
 
 ```bash
-# Clone repository
-git clone https://github.com/LGuillermoAngaritaG/simple-backtest.git
-cd simple-backtest
-
-# Install with uv (recommended)
 uv sync --extra dev
-
-# Or with pip
-pip install -e ".[dev]"
-```
-
-### Running Tests
-
-```bash
-# Run all tests
 uv run pytest
-
-# Run with coverage
-uv run pytest --cov=simple_backtest
-
-# Run specific test file
-uv run pytest tests/test_strategy.py
-
-# Run specific test
-uv run pytest tests/test_strategy.py::test_strategy_initialization
+uv run ruff check . && uv run ruff format --check . && uv run mypy simple_backtest
+uv run python scripts/smoke_notebooks.py       # needs --extra notebooks
+uv run python scripts/benchmark_search.py      # speed
+uv run python scripts/make_website_report.py   # the report on the website
 ```
 
-### Executable Examples and Performance
-
-```bash
-uv sync --extra dev --extra notebooks
-uv run python scripts/smoke_notebooks.py
-uv run python scripts/benchmark_accumulation.py
-```
-
-The notebook check executes all six tutorials on seeded synthetic candles,
-skipping only tagged installation cells. Executed notebooks, including failure
-output, are saved to `build/notebooks/`. CI runs these checks before producing
-release artifacts. Publishing reuses the full CI workflow for the release commit
-and uploads those validated artifacts to PyPI.
-
-### Code Quality
-
-```bash
-# Lint code
-uv run ruff check .
-
-# Auto-fix linting issues
-uv run ruff check . --fix
-
-# Format code
-uv run ruff format .
-
-# Run pre-commit hooks
-pre-commit run --all-files
-```
-
-### Pre-commit Hooks
-
-Pre-commit hooks automatically run linting, formatting, and tests on commit:
-
-```bash
-# Install hooks
-pre-commit install
-
-# Run manually
-pre-commit run --all-files
-```
-
-## 🤝 Contributing
-
-Contributions are welcome! Whether you're fixing bugs, adding features, or improving documentation, your help is appreciated.
-
-### How to Contribute
-
-1. **Fork the repository**
-2. **Create a feature branch**: `git checkout -b feature/amazing-feature`
-3. **Make your changes**
-4. **Run tests**: `uv run pytest`
-5. **Run linting**: `uv run ruff check . && uv run ruff format --check .`
-6. **Commit your changes**: `git commit -m "Add amazing feature"`
-7. **Push to branch**: `git push origin feature/amazing-feature`
-8. **Open a Pull Request**
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- Built with [Pydantic](https://docs.pydantic.dev/) for configuration validation
-- Uses [Plotly](https://plotly.com/) for interactive visualizations
-- Parallel processing with [Joblib](https://joblib.readthedocs.io/)
-- Testing with [Pytest](https://docs.pytest.org/)
-- Code quality with [Ruff](https://github.com/astral-sh/ruff)
-
-## 📬 Contact & Support
-
-- **Issues**: [GitHub Issues](https://github.com/LGuillermoAngaritaG/simple-backtest/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/LGuillermoAngaritaG/simple-backtest/discussions)
-- **Email**: guille2005_13@hotmail.com
+Bugs and ideas: [issues](https://github.com/Andesprit/simple-backtest/issues). License: [MIT](https://github.com/Andesprit/simple-backtest/blob/main/LICENSE).
