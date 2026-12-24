@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="We ran the Simple Backtest report on markets where the truth is known and counted how often its verdict was right, not sure, and wrong."
+    />
+    <meta name="theme-color" content="#faf7f3" />
+    <meta property="og:title" content="How often is the verdict right? | Simple Backtest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://simple-backtest.andesprit.com/verdict.html" />
+    <title>How often is the verdict right? | Simple Backtest</title>
+    <link rel="canonical" href="https://simple-backtest.andesprit.com/verdict.html" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <header class="nav">
+      <a class="nav__wordmark" href="./">
+        <svg class="nav__mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
+          <path d="M4 15.5c2 1.6 3.6 3.8 4.8 6.2C12 14 16.5 8 24 3.5" />
+        </svg>
+        <span>simple-backtest</span>
+      </a>
+      <a class="nav__cta" href="https://github.com/Andesprit/simple-backtest">
+        Source <span aria-hidden="true">↗</span>
+      </a>
+    </header>
+
+    <main id="main-content" class="study">
+      <h1 class="study__title">How often is the verdict right?</h1>
+      <p class="study__lede">
+        A report that judges strategies should be judged too. We built markets where we know the
+        truth, tested strategies on them 15,800 times, and counted what the report said.
+      </p>
+      <p class="study__result">
+        <b>1%</b>
+        <span>of the useless strategies were told that they hold up, in the kind where the report did worst.</span>
+      </p>
+      <p class="study__key" aria-hidden="true">
+        <span><i class="right"></i>right</span>
+        <span><i class="unsure"></i>not sure, it said “not proven”</span>
+        <span><i class="wrong"></i>wrong</span>
+      </p>
+
+<section class="case"><h2>Pure noise</h2><p>The prices are random, or the decisions are. There is nothing to find. Right means it said probably luck, lost money, or holding was better.</p><table><thead><tr><th scope="col">Strategy</th><th scope="col">Right</th><th scope="col">Not sure</th><th scope="col">Wrong</th></tr></thead><tbody><tr><th scope="row">Buys and sells at random<div class="tally" aria-hidden="true"><i class="right" style="flex:0.8980"></i><i class="unsure" style="flex:0.1020"></i></div></th><td data-name="Right">89.8%</td><td data-name="Not sure">10.2%</td><td data-name="Wrong">0%</td></tr><tr><th scope="row">Random, long and short<div class="tally" aria-hidden="true"><i class="right" style="flex:0.9680"></i><i class="unsure" style="flex:0.0320"></i></div></th><td data-name="Right">96.8%</td><td data-name="Not sure">3.2%</td><td data-name="Wrong">0%</td></tr><tr><th scope="row">Random, in a market that rises 20% a year<div class="tally" aria-hidden="true"><i class="right" style="flex:0.9710"></i><i class="unsure" style="flex:0.0290"></i></div></th><td data-name="Right">97.1%</td><td data-name="Not sure">2.9%</td><td data-name="Wrong">0%</td></tr><tr><th scope="row">A trend rule where there is no trend<div class="tally" aria-hidden="true"><i class="right" style="flex:0.9090"></i><i class="unsure" style="flex:0.0910"></i></div></th><td data-name="Right">90.9%</td><td data-name="Not sure">9.1%</td><td data-name="Wrong">0%</td></tr><tr><th scope="row">Random, but invested 90% of 30 good years<div class="tally" aria-hidden="true"><i class="right" style="flex:0.7920"></i><i class="unsure" style="flex:0.2060"></i><i class="wrong" style="flex:0.0020"></i></div></th><td data-name="Right">79.2%</td><td data-name="Not sure">20.6%</td><td data-name="Wrong">0.2%</td></tr></tbody></table></section>
+<section class="case"><h2>Luck after many tries</h2><p>We tried many useless versions and kept the best one. Right means it said probably luck, lost money, or holding was better.</p><table><thead><tr><th scope="col">Strategy</th><th scope="col">Right</th><th scope="col">Not sure</th><th scope="col">Wrong</th></tr></thead><tbody><tr><th scope="row">The best of 1,000 random strategies<div class="tally" aria-hidden="true"><i class="right" style="flex:0.7433"></i><i class="unsure" style="flex:0.2567"></i></div></th><td data-name="Right">74.3%</td><td data-name="Not sure">25.7%</td><td data-name="Wrong">0%</td></tr><tr><th scope="row">The best of 10, invested 90% of 30 good years<div class="tally" aria-hidden="true"><i class="right" style="flex:0.5567"></i><i class="unsure" style="flex:0.4333"></i><i class="wrong" style="flex:0.0100"></i></div></th><td data-name="Right">55.7%</td><td data-name="Not sure">43.3%</td><td data-name="Wrong">1%</td></tr><tr><th scope="row">The best of 1,000 trend settings, no trend<div class="tally" aria-hidden="true"><i class="right" style="flex:0.8000"></i><i class="unsure" style="flex:0.2000"></i></div></th><td data-name="Right">80%</td><td data-name="Not sure">20%</td><td data-name="Wrong">0%</td></tr><tr><th scope="row">The best of 1,000 random ones, and nobody told the report<div class="tally" aria-hidden="true"><i class="unsure" style="flex:0.9933"></i><i class="wrong" style="flex:0.0067"></i></div></th><td data-name="Right">0%</td><td data-name="Not sure">99.3%</td><td data-name="Wrong">0.7%</td></tr></tbody></table></section>
+<section class="case"><h2>Sees the future</h2><p>The rule uses prices it could not have known on that day. Right means it said that the strategy saw the future.</p><table><thead><tr><th scope="col">Strategy</th><th scope="col">Right</th><th scope="col">Not sure</th><th scope="col">Wrong</th></tr></thead><tbody><tr><th scope="row">Uses tomorrow&#x27;s close<div class="tally" aria-hidden="true"><i class="right" style="flex:1.0000"></i></div></th><td data-name="Right">100%</td><td data-name="Not sure">0%</td><td data-name="Wrong">0%</td></tr><tr><th scope="row">Compares with the average of the whole history<div class="tally" aria-hidden="true"><i class="right" style="flex:1.0000"></i></div></th><td data-name="Right">100%</td><td data-name="Not sure">0%</td><td data-name="Wrong">0%</td></tr><tr><th scope="row">Smooths the price with the next two days<div class="tally" aria-hidden="true"><i class="right" style="flex:1.0000"></i></div></th><td data-name="Right">100%</td><td data-name="Not sure">0%</td><td data-name="Wrong">0%</td></tr><tr><th scope="row">Hides it in a ready-made column<div class="tally" aria-hidden="true"><i class="right" style="flex:1.0000"></i></div></th><td data-name="Right">100%</td><td data-name="Not sure">0%</td><td data-name="Wrong">0%</td></tr></tbody></table></section>
+<section class="case"><h2>Dies after costs</h2><p>The pattern in the prices is real. Trading it costs more than it brings. Right means it said probably luck, lost money, or holding was better.</p><table><thead><tr><th scope="col">Strategy</th><th scope="col">Right</th><th scope="col">Not sure</th><th scope="col">Wrong</th></tr></thead><tbody><tr><th scope="row">Real pattern, costs eat it<div class="tally" aria-hidden="true"><i class="right" style="flex:0.9960"></i><i class="unsure" style="flex:0.0040"></i></div></th><td data-name="Right">99.6%</td><td data-name="Not sure">0.4%</td><td data-name="Wrong">0%</td></tr><tr><th scope="row">The same, but the costs were left at zero<div class="tally" aria-hidden="true"><i class="right" style="flex:0.0090"></i><i class="unsure" style="flex:0.9910"></i></div></th><td data-name="Right">0.9%</td><td data-name="Not sure">99.1%</td><td data-name="Wrong">0%</td></tr></tbody></table></section>
+<section class="case"><h2>A real edge</h2><p>We put a real pattern into the prices and gave the rule that uses it. Right means it said that the result holds up so far.</p><table><thead><tr><th scope="col">Strategy</th><th scope="col">Right</th><th scope="col">Not sure</th><th scope="col">Wrong</th></tr></thead><tbody><tr><th scope="row">Small edge, 10 years<div class="tally" aria-hidden="true"><i class="right" style="flex:0.0360"></i><i class="unsure" style="flex:0.8160"></i><i class="wrong" style="flex:0.1480"></i></div></th><td data-name="Right">3.6%</td><td data-name="Not sure">81.6%</td><td data-name="Wrong">14.8%</td></tr><tr><th scope="row">Small edge, 30 years<div class="tally" aria-hidden="true"><i class="right" style="flex:0.3600"></i><i class="unsure" style="flex:0.6190"></i><i class="wrong" style="flex:0.0210"></i></div></th><td data-name="Right">36%</td><td data-name="Not sure">61.9%</td><td data-name="Wrong">2.1%</td></tr><tr><th scope="row">Clear edge, 10 years<div class="tally" aria-hidden="true"><i class="right" style="flex:0.4980"></i><i class="unsure" style="flex:0.4970"></i><i class="wrong" style="flex:0.0050"></i></div></th><td data-name="Right">49.8%</td><td data-name="Not sure">49.7%</td><td data-name="Wrong">0.5%</td></tr><tr><th scope="row">Clear edge, best of 1,000 settings<div class="tally" aria-hidden="true"><i class="right" style="flex:0.4033"></i><i class="unsure" style="flex:0.4933"></i><i class="wrong" style="flex:0.1033"></i></div></th><td data-name="Right">40.3%</td><td data-name="Not sure">49.3%</td><td data-name="Wrong">10.3%</td></tr></tbody></table></section>
+<section class="case"><h2>Tries nobody mentioned</h2><p>We kept the best of many useless versions and did not tell the report. No program can count tries that it cannot see. Right means it said probably luck, lost money, or holding was better.</p><table><thead><tr><th scope="col">Strategy</th><th scope="col">Right</th><th scope="col">Not sure</th><th scope="col">Wrong</th></tr></thead><tbody><tr><th scope="row">The best of 300, invested 80% of 20 good years<div class="tally" aria-hidden="true"><i class="unsure" style="flex:0.8567"></i><i class="wrong" style="flex:0.1433"></i></div></th><td data-name="Right">0%</td><td data-name="Not sure">85.7%</td><td data-name="Wrong">14.3%</td></tr></tbody></table></section>
+
+      <section class="case">
+        <h2>What you should know</h2>
+        <ul class="study__notes">
+          <li>
+            <b>It is careful, so it misses good strategies.</b> A small real edge does not show in
+            ten years of prices. The report then mostly says “not proven”. More history helps.
+          </li>
+          <li>
+            <b>It cannot count tries you do not mention.</b> Pick the best of 300 useless versions,
+            say nothing, and in long rising markets 14.3% are told that they hold up. The report
+            then only says how many tries would make the result worthless. So give it the search.
+          </li>
+          <li>
+            <b>Long rising markets are the hardest.</b> A rule that owns the market almost all the
+            time looks good there without any skill. We put that case in the table on purpose.
+          </li>
+          <li>
+            <b>These markets are invented.</b> They have calm and wild times and sudden jumps, about
+            16% movement a year. Real markets can be stranger. A right verdict about the past is
+            still not a promise.
+          </li>
+        </ul>
+      </section>
+
+      <section class="case">
+        <h2>What this study changed</h2>
+        <p>
+          Early runs found weak spots in the report, so we fixed them and ran everything again on
+          new markets. The table above is the last run.
+        </p>
+        <table>
+          <thead>
+            <tr><th scope="col">What the report said</th><th scope="col">Before</th><th scope="col">Now</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Tomorrow's price, hidden in a ready-made column, called good</th><td data-name="Before">100%</td><td data-name="Now">0%</td></tr><tr><th scope="row">The best of 1,000 random strategies called good, when nobody mentioned the search</th><td data-name="Before">7%</td><td data-name="Now">0.7%</td></tr><tr><th scope="row">The best of 1,000 random strategies called only “not proven”, not “probably luck”</th><td data-name="Before">42%</td><td data-name="Now">25.7%</td></tr><tr><th scope="row">A clear real edge called good. This is the price of being careful</th><td data-name="Before">69%</td><td data-name="Now">49.8%</td></tr>
+          </tbody>
+        </table>
+        <p class="study__more">
+          <a class="link" href="https://github.com/Andesprit/simple-backtest/blob/main/docs/VERDICT_STUDY.md">How it was done, and how to repeat it</a>
+        </p>
+      </section>
+    </main>
+
+    <footer class="colophon">
+      <p class="colophon__line">
+        <a class="link" href="./">Home</a>
+        <a class="link" href="report.html">A whole report</a>
+        <a class="link" href="https://github.com/Andesprit/simple-backtest">GitHub</a>
+      </p>
+      <p class="colophon__note">
+        A simulation on past prices is not advice and does not promise any future result.
+      </p>
+      <p class="colophon__line"><a class="andesprit-footer-link" href="https://andesprit.com" lang="en"><img class="andesprit-footer-logo" src="assets/andesprit-mark-light.svg" width="24" height="24" alt="" aria-hidden="true" /><span>copyright andesprit</span></a></p>
+    </footer>
+  </body>
+</html>

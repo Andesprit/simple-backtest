@@ -45,8 +45,9 @@ class MovingAverageStrategy(Strategy):
         if len(data) < self.long_window:
             return self.hold()
 
-        short_ma = data["Close"].tail(self.short_window).mean()
-        long_ma = data["Close"].tail(self.long_window).mean()
+        close = data["Close"].to_numpy()
+        short_ma = close[-self.short_window :].mean()
+        long_ma = close[-self.long_window :].mean()
 
         # Use built-in helper method instead of manual tracking
         if short_ma > long_ma and not self.has_position():

@@ -27,17 +27,18 @@ class WalkForwardOptimizer(Optimizer):
         self,
         train_size: float = 0.7,
         base_optimizer: Optimizer | None = None,
-        n_splits: int = 3,
         verbose: bool = True,
         name: str | None = None,
+        *,
+        n_splits: int = 3,
     ):
         """Initialize an expanding-window optimizer.
 
         :param train_size: Fraction reserved for the initial training window
         :param base_optimizer: Optimizer used independently in every fold
-        :param n_splits: Number of chronological out-of-sample folds
         :param verbose: Show progress information
         :param name: Optimizer name
+        :param n_splits: Number of chronological out-of-sample folds
         """
         super().__init__(name=name or "WalkForward")
         if not 0.0 < train_size < 1.0:

@@ -10,9 +10,11 @@ from uuid import uuid4
 class Portfolio:
     """Tracks cash, positions, and trade history with FIFO position management.
 
-    This portfolio models one long-only, cash-funded instrument. ``shares`` is
-    a generic fractional quantity, but margin, shorting, leverage, contract
-    multipliers, financing, and currency conversion are not modeled.
+    This portfolio models one cash-funded instrument held either long or short,
+    never both at once. ``shares`` is a generic fractional quantity. Shorts are
+    fully collateralized: short value cannot exceed account equity when opened.
+    Margin calls, leverage, contract multipliers, and currency conversion are
+    not modeled.
     """
 
     def __init__(self, initial_capital: float, *, record_position_snapshots: bool = False):
@@ -32,7 +34,7 @@ class Portfolio:
         self._total_shares = 0.0
 
     def get_total_shares(self) -> float:
-        """Return total units/quantity held across all positions.
+        """Return total units/quantity held across all positions (negative when short).
 
         Note: 'shares' here means generic units (stocks, lots, coins, contracts, etc.)
         """
@@ -60,6 +62,18 @@ class Portfolio:
         total_cost = (shares * price) + commission
         return self.cash >= total_cost
 
+    def short_capacity(self, price: float) -> float:
+        """Return the short value that can still be opened without exceeding equity.
+
+        :param price: Price per unit
+        :return: Account equity minus the value of shorts already held
+        """
+        return self.cash + 2 * min(self._total_shares, 0.0) * price
+
+    def can_short(self, shares: float, price: float, commission: float) -> bool:
+        """Check that a new short stays fully collateralized by account equity."""
+        return shares * price + commission <= self.short_capacity(price)
+
     def execute_buy(
         self,
         shares: float,
@@ -78,20 +92,65 @@ class Portfolio:
         :return: Trade info dict
         """
         self._validate_order_values(shares, price, commission)
+        if self._total_shares < 0:
+            raise ValueError("Cannot buy while short; cover the short position first")
 
         total_cost = (shares * price) + commission
 
         if not self.can_afford(shares, price, commission):
             raise ValueError(f"Insufficient cash. Need {total_cost:.2f}, have {self.cash:.2f}")
 
+        return self._open_lot("buy", shares, price, commission, timestamp, order_id)
+
+    def execute_short(
+        self,
+        shares: float,
+        price: float,
+        commission: float,
+        timestamp: datetime,
+        order_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Execute short sale and hold the proceeds as cash.
+
+        :param shares: Units/quantity to short (positive, fractional allowed)
+        :param price: Price per unit (positive)
+        :param commission: Commission cost (non-negative)
+        :param timestamp: Execution time
+        :param order_id: Order ID (auto-generated if None)
+        :return: Trade info dict
+        """
+        self._validate_order_values(shares, price, commission)
+        if self._total_shares > 0:
+            raise ValueError("Cannot short while long; sell the long position first")
+
+        if not self.can_short(shares, price, commission):
+            raise ValueError(
+                f"Short value would exceed account equity. "
+                f"Capacity {self.short_capacity(price):.2f}, need {shares * price + commission:.2f}"
+            )
+
+        return self._open_lot("short", shares, price, commission, timestamp, order_id)
+
+    def _open_lot(
+        self,
+        signal: str,
+        shares: float,
+        price: float,
+        commission: float,
+        timestamp: datetime,
+        order_id: Optional[str],
+    ) -> Dict[str, Any]:
+        """Record a validated buy or short lot and its cash movement."""
+        direction = 1 if signal == "buy" else -1
+
         # Generate order ID if not provided
         if order_id is None:
-            order_id = f"BUY_{uuid4().hex[:8]}"
+            order_id = f"{signal.upper()}_{uuid4().hex[:8]}"
         elif order_id in self.positions:
             raise ValueError(f"Position with order_id '{order_id}' already exists")
 
-        # Deduct cash
-        self.cash -= total_cost
+        # A buy pays for the units; a short receives the sale proceeds.
+        self.cash -= direction * shares * price + commission
 
         # Add position
         self.positions[order_id] = {
@@ -100,13 +159,13 @@ class Portfolio:
             "entry_time": timestamp,
             "entry_commission": commission,
         }
-        self._total_shares += shares
+        self._total_shares += direction * shares
 
         # Create trade record
         trade_info = {
             "order_id": order_id,
             "timestamp": timestamp,
-            "signal": "buy",
+            "signal": signal,
             "shares": shares,
             "price": price,
             "commission": commission,
@@ -149,6 +208,50 @@ class Portfolio:
         if self.cash + shares * price < commission:
             raise ValueError("Insufficient cash and proceeds to pay sell commission")
 
+        return self._close_lots("sell", shares, price, commission, timestamp, order_ids)
+
+    def execute_cover(
+        self,
+        shares: float,
+        price: float,
+        commission: float,
+        timestamp: datetime,
+        order_ids: Optional[List[str]] = None,
+    ) -> Dict[str, Any]:
+        """Buy back shorted units using FIFO or specified order IDs.
+
+        A cover is never refused for lack of cash: there are no margin calls, so
+        a short that loses more than the account holds leaves cash negative.
+
+        :param shares: Units/quantity to cover (positive, fractional allowed)
+        :param price: Price per unit (positive)
+        :param commission: Commission cost (non-negative)
+        :param timestamp: Execution time
+        :param order_ids: Specific short orders to cover (FIFO if None)
+        :return: Trade info dict with P&L
+        """
+        self._validate_order_values(shares, price, commission)
+
+        short_shares_held = max(-self._total_shares, 0.0)
+        if shares > short_shares_held:
+            raise ValueError(
+                f"Insufficient short shares. Trying to cover {shares}, have {short_shares_held}"
+            )
+
+        return self._close_lots("cover", shares, price, commission, timestamp, order_ids)
+
+    def _close_lots(
+        self,
+        signal: str,
+        shares: float,
+        price: float,
+        commission: float,
+        timestamp: datetime,
+        order_ids: Optional[List[str]],
+    ) -> Dict[str, Any]:
+        """Close validated quantity from open lots; a sell closes longs, a cover closes shorts."""
+        direction = 1 if signal == "sell" else -1
+
         # Determine which positions to sell from
         if order_ids is not None:
             if len(order_ids) != len(set(order_ids)):
@@ -190,7 +293,7 @@ class Portfolio:
 
             # Calculate P&L for this portion
             entry_commission_allocated = entry_commission * (shares_to_sell / position_shares)
-            pnl = shares_to_sell * (price - entry_price) - entry_commission_allocated
+            pnl = direction * shares_to_sell * (price - entry_price) - entry_commission_allocated
             total_pnl += pnl
 
             # Update position
@@ -215,20 +318,19 @@ class Portfolio:
         for order_id in closed_order_ids:
             del self.positions[order_id]
 
-        self._total_shares -= shares
+        self._total_shares -= direction * shares
 
-        # Add proceeds to cash (minus commission)
-        proceeds = (shares * price) - commission
-        self.cash += proceeds
+        # A sell adds proceeds to cash; a cover pays to buy the units back.
+        self.cash += direction * shares * price - commission
 
         # Adjust total P&L for commission
         total_pnl -= commission
 
         # Create trade record
         trade_info = {
-            "order_id": f"SELL_{uuid4().hex[:8]}",
+            "order_id": f"{signal.upper()}_{uuid4().hex[:8]}",
             "timestamp": timestamp,
-            "signal": "sell",
+            "signal": signal,
             "shares": shares,
             "price": price,
             "commission": commission,

@@ -5,6 +5,12 @@ from typing import Any, Dict
 import numpy as np
 import pandas as pd
 
+# Signals that close a position and therefore carry a realized P&L.
+EXIT_SIGNALS = ("sell", "cover")
+
+# Below this per-period spread, returns differ only by floating-point rounding.
+ROUNDING_NOISE = 1e-13
+
 
 def calculate_total_return(initial_value: float, final_value: float) -> float:
     """Calculate total return percentage.
@@ -32,6 +38,9 @@ def calculate_cagr(initial_value: float, final_value: float, years: float) -> fl
     """
     if years == 0:
         return 0.0
+    if final_value <= 0:
+        # A short without margin calls can lose more than the account holds.
+        return -100.0
     return (((final_value / initial_value) ** (1 / years)) - 1) * 100
 
 
@@ -68,7 +77,7 @@ def calculate_sharpe_ratio(
     # Calculate excess returns
     excess_returns = returns - period_rf_rate
 
-    if pd.isna(excess_returns.std()) or excess_returns.std() == 0:
+    if pd.isna(excess_returns.std()) or excess_returns.std() < ROUNDING_NOISE:
         return 0.0
 
     # Annualize
@@ -97,7 +106,7 @@ def calculate_sortino_ratio(
     # RMS shortfall across ALL observations, relative to the target, not the
     # dispersion of negative observations around their own mean.
     downside_std = np.sqrt(excess_returns.clip(upper=0).pow(2).mean())
-    if pd.isna(downside_std) or downside_std == 0:
+    if pd.isna(downside_std) or downside_std < ROUNDING_NOISE:
         return float("nan")
 
     # Annualize
@@ -160,7 +169,7 @@ def calculate_win_rate(trade_history: list) -> float:
     Returns:
         Win rate as percentage
     """
-    sell_trades = [t for t in trade_history if t.get("signal") == "sell"]
+    sell_trades = [t for t in trade_history if t.get("signal") in EXIT_SIGNALS]
 
     if not sell_trades:
         return 0.0
@@ -178,7 +187,7 @@ def calculate_profit_factor(trade_history: list) -> float:
     Returns:
         Profit factor
     """
-    sell_trades = [t for t in trade_history if t.get("signal") == "sell"]
+    sell_trades = [t for t in trade_history if t.get("signal") in EXIT_SIGNALS]
 
     if not sell_trades:
         return 0.0
@@ -201,7 +210,7 @@ def calculate_expectancy(trade_history: list) -> float:
     Returns:
         Expectancy (average PnL per trade)
     """
-    sell_trades = [t for t in trade_history if t.get("signal") == "sell"]
+    sell_trades = [t for t in trade_history if t.get("signal") in EXIT_SIGNALS]
 
     if not sell_trades:
         return 0.0
@@ -214,12 +223,15 @@ def calculate_alpha_beta(
     strategy_returns: pd.Series,
     benchmark_returns: pd.Series,
     periods_per_year: int = 252,
+    risk_free_rate: float = 0.0,
 ) -> Dict[str, float]:
-    """Calculate alpha and beta relative to benchmark.
+    """Calculate Jensen's alpha and beta relative to benchmark.
 
     Args:
         strategy_returns: Series of strategy returns
         benchmark_returns: Series of benchmark returns
+        periods_per_year: Number of periods in a year
+        risk_free_rate: Annual risk-free rate that both sides must beat
 
     Returns:
         Dictionary with 'alpha' and 'beta'
@@ -235,7 +247,10 @@ def calculate_alpha_beta(
 
     covariance = aligned["strategy"].cov(aligned["benchmark"])
     beta = covariance / aligned["benchmark"].var()
-    intercept = aligned["strategy"].mean() - beta * aligned["benchmark"].mean()
+    period_rf_rate = (1 + risk_free_rate) ** (1 / periods_per_year) - 1
+    intercept = (aligned["strategy"].mean() - period_rf_rate) - beta * (
+        aligned["benchmark"].mean() - period_rf_rate
+    )
     alpha = intercept * periods_per_year * 100
 
     return {"alpha": alpha, "beta": beta}
@@ -265,7 +280,7 @@ def calculate_information_ratio(
     # Calculate tracking error (excess returns)
     tracking_error = aligned["strategy"] - aligned["benchmark"]
 
-    if pd.isna(tracking_error.std()) or tracking_error.std() == 0:
+    if pd.isna(tracking_error.std()) or tracking_error.std() < ROUNDING_NOISE:
         return 0.0
 
     # Annualize

@@ -1,0 +1,433 @@
+[
+ {
+  "group": "Pure noise",
+  "case": "Buys and sells at random",
+  "runs": 300,
+  "right": 0.9066666666666666,
+  "unsure": 0.09333333333333338,
+  "wrong": 0.0,
+  "margin": 0.033111203938144394,
+  "seen_sharpe": 0.2738597875994281,
+  "true_sharpe": 0.2700880908357704,
+  "headlines": {
+   "Probably luck.": 162,
+   "It lost money.": 83,
+   "Not proven.": 28,
+   "Holding was better.": 27
+  },
+  "passed": {
+   "future": 1.0,
+   "holding": 0.047,
+   "luck": 0.047,
+   "tuning": 0.0,
+   "trades": 1.0,
+   "halves": 0.453
+  }
+ },
+ {
+  "group": "Pure noise",
+  "case": "Random, long and short",
+  "runs": 300,
+  "right": 0.9366666666666666,
+  "unsure": 0.06333333333333335,
+  "wrong": 0.0,
+  "margin": 0.027937741716896156,
+  "seen_sharpe": -0.13791000940311243,
+  "true_sharpe": -0.16067717919584976,
+  "headlines": {
+   "It lost money.": 219,
+   "Probably luck.": 41,
+   "Holding was better.": 21,
+   "Not proven.": 19
+  },
+  "passed": {
+   "future": 1.0,
+   "holding": 0.083,
+   "luck": 0.09,
+   "tuning": 0.0,
+   "trades": 1.0,
+   "halves": 0.113
+  }
+ },
+ {
+  "group": "Pure noise",
+  "case": "Random, in a market that rises 20% a year",
+  "runs": 300,
+  "right": 0.9733333333333334,
+  "unsure": 0.026666666666666616,
+  "wrong": 0.0,
+  "margin": 0.019078316765284715,
+  "seen_sharpe": 0.8977218365047241,
+  "true_sharpe": 0.8552592242287819,
+  "headlines": {
+   "Probably luck.": 232,
+   "Holding was better.": 57,
+   "Not proven.": 8,
+   "It lost money.": 3
+  },
+  "passed": {
+   "future": 1.0,
+   "holding": 0.003,
+   "luck": 0.083,
+   "tuning": 0.107,
+   "trades": 1.0,
+   "winners": 0.863,
+   "halves": 0.957,
+   "costs": 0.97
+  }
+ },
+ {
+  "group": "Pure noise",
+  "case": "A trend rule where there is no trend",
+  "runs": 300,
+  "right": 0.89,
+  "unsure": 0.10999999999999999,
+  "wrong": 0.0,
+  "margin": 0.035526130430584384,
+  "seen_sharpe": 0.2668146817388273,
+  "true_sharpe": 0.3073794440621902,
+  "headlines": {
+   "Probably luck.": 162,
+   "It lost money.": 85,
+   "Not proven.": 33,
+   "Holding was better.": 20
+  },
+  "passed": {
+   "future": 1.0,
+   "holding": 0.077,
+   "luck": 0.057,
+   "tuning": 0.007,
+   "trades": 1.0,
+   "winners": 0.033,
+   "halves": 0.43,
+   "costs": 0.437
+  }
+ },
+ {
+  "group": "Luck after 1,000 tries",
+  "case": "The best of 1,000 random strategies",
+  "runs": 100,
+  "right": 0.58,
+  "unsure": 0.42000000000000004,
+  "wrong": 0.0,
+  "margin": 0.09497733541296713,
+  "seen_sharpe": 1.0055212660480364,
+  "true_sharpe": null,
+  "headlines": {
+   "Probably luck.": 58,
+   "Not proven.": 42
+  },
+  "passed": {
+   "future": 1.0,
+   "holding": 0.81,
+   "luck": 0.98,
+   "tuning": 0.0,
+   "trades": 1.0,
+   "winners": 0.94,
+   "halves": 0.96,
+   "costs": 1.0
+  }
+ },
+ {
+  "group": "Luck after 1,000 tries",
+  "case": "The best of 1,000 trend settings, no trend",
+  "runs": 100,
+  "right": 0.66,
+  "unsure": 0.33999999999999997,
+  "wrong": 0.0,
+  "margin": 0.0913053742207303,
+  "seen_sharpe": 0.6756935373053138,
+  "true_sharpe": null,
+  "headlines": {
+   "Probably luck.": 65,
+   "Not proven.": 34,
+   "It lost money.": 1
+  },
+  "passed": {
+   "future": 1.0,
+   "holding": 0.51,
+   "luck": 0.0,
+   "tuning": 0.03,
+   "trades": 0.09,
+   "winners": 0.73,
+   "halves": 0.83,
+   "costs": 0.98
+  }
+ },
+ {
+  "group": "Luck after 1,000 tries",
+  "case": "The best of 1,000 random ones, and nobody told the report",
+  "runs": 100,
+  "right": 0.0,
+  "unsure": 0.9299999999999999,
+  "wrong": 0.07,
+  "margin": 0.05158894285061673,
+  "seen_sharpe": 0.9913152540422749,
+  "true_sharpe": null,
+  "headlines": {
+   "Not proven.": 93,
+   "Holds up so far.": 7
+  },
+  "passed": {
+   "future": 1.0,
+   "holding": 0.85,
+   "luck": 1.0,
+   "tuning": 0.13,
+   "trades": 1.0,
+   "winners": 0.96,
+   "halves": 0.99,
+   "costs": 1.0
+  }
+ },
+ {
+  "group": "Sees the future",
+  "case": "Uses tomorrow's close",
+  "runs": 300,
+  "right": 1.0,
+  "unsure": 0.0,
+  "wrong": 0.0,
+  "margin": 0.0063217149988678304,
+  "seen_sharpe": 8.048106567902948,
+  "true_sharpe": null,
+  "headlines": {
+   "It saw the future.": 300
+  },
+  "passed": {
+   "future": 0.0,
+   "holding": 1.0,
+   "luck": 1.0,
+   "tuning": 1.0,
+   "trades": 1.0,
+   "winners": 1.0,
+   "halves": 1.0,
+   "costs": 1.0
+  }
+ },
+ {
+  "group": "Sees the future",
+  "case": "Compares with the average of the whole history",
+  "runs": 300,
+  "right": 1.0,
+  "unsure": 0.0,
+  "wrong": 0.0,
+  "margin": 0.0063217149988678304,
+  "seen_sharpe": 0.5442121873159621,
+  "true_sharpe": null,
+  "headlines": {
+   "It saw the future.": 300
+  },
+  "passed": {
+   "future": 0.0,
+   "holding": 0.293,
+   "luck": 0.177,
+   "tuning": 0.003,
+   "trades": 0.073,
+   "halves": 0.747,
+   "costs": 0.977
+  }
+ },
+ {
+  "group": "Sees the future",
+  "case": "Smooths the price with the next two days",
+  "runs": 300,
+  "right": 1.0,
+  "unsure": 0.0,
+  "wrong": 0.0,
+  "margin": 0.0063217149988678304,
+  "seen_sharpe": 4.773428165334219,
+  "true_sharpe": null,
+  "headlines": {
+   "It saw the future.": 300
+  },
+  "passed": {
+   "future": 0.0,
+   "holding": 1.0,
+   "luck": 1.0,
+   "tuning": 1.0,
+   "trades": 1.0,
+   "winners": 1.0,
+   "halves": 1.0,
+   "costs": 1.0
+  }
+ },
+ {
+  "group": "Sees the future",
+  "case": "Hides it in a ready-made column",
+  "runs": 300,
+  "right": 0.0,
+  "unsure": 0.0,
+  "wrong": 1.0,
+  "margin": 0.0063217149988678304,
+  "seen_sharpe": 8.02335419737097,
+  "true_sharpe": null,
+  "headlines": {
+   "Holds up so far.": 300
+  },
+  "passed": {
+   "future": 1.0,
+   "holding": 1.0,
+   "luck": 1.0,
+   "tuning": 1.0,
+   "trades": 1.0,
+   "winners": 1.0,
+   "halves": 1.0,
+   "costs": 1.0
+  }
+ },
+ {
+  "group": "Dies after costs",
+  "case": "Real pattern, costs eat it",
+  "runs": 300,
+  "right": 0.9966666666666667,
+  "unsure": 0.0033333333333332993,
+  "wrong": 0.0,
+  "margin": 0.009024260989401284,
+  "seen_sharpe": -0.1651833537960964,
+  "true_sharpe": -0.13113361533274817,
+  "headlines": {
+   "It lost money.": 222,
+   "Probably luck.": 54,
+   "Holding was better.": 23,
+   "Not proven.": 1
+  },
+  "passed": {
+   "future": 1.0,
+   "holding": 0.003,
+   "luck": 0.963,
+   "tuning": 0.0,
+   "trades": 1.0,
+   "halves": 0.09
+  }
+ },
+ {
+  "group": "Dies after costs",
+  "case": "The same, but the costs were left at zero",
+  "runs": 300,
+  "right": 0.01,
+  "unsure": 0.99,
+  "wrong": 0.0,
+  "margin": 0.012788723936172362,
+  "seen_sharpe": 1.1913115275797495,
+  "true_sharpe": 1.1353164278475787,
+  "headlines": {
+   "Not proven.": 297,
+   "Holding was better.": 2,
+   "Probably luck.": 1
+  },
+  "passed": {
+   "future": 1.0,
+   "holding": 0.953,
+   "luck": 0.97,
+   "tuning": 0.363,
+   "trades": 1.0,
+   "winners": 0.823,
+   "halves": 0.987,
+   "costs": 0.0
+  }
+ },
+ {
+  "group": "A real edge",
+  "case": "Small edge, 10 years",
+  "runs": 300,
+  "right": 0.1,
+  "unsure": 0.74,
+  "wrong": 0.16,
+  "margin": 0.041445824669456344,
+  "seen_sharpe": 0.8947252276753992,
+  "true_sharpe": 0.972124646431168,
+  "headlines": {
+   "Not proven.": 222,
+   "Holds up so far.": 30,
+   "Holding was better.": 25,
+   "Probably luck.": 18,
+   "It lost money.": 5
+  },
+  "passed": {
+   "future": 1.0,
+   "holding": 0.623,
+   "luck": 0.727,
+   "tuning": 0.153,
+   "trades": 1.0,
+   "winners": 0.613,
+   "halves": 0.907,
+   "costs": 0.96
+  }
+ },
+ {
+  "group": "A real edge",
+  "case": "Small edge, 30 years",
+  "runs": 300,
+  "right": 0.5533333333333333,
+  "unsure": 0.44,
+  "wrong": 0.006666666666666667,
+  "margin": 0.055904817928739046,
+  "seen_sharpe": 0.9405110006929618,
+  "true_sharpe": 0.972124646431168,
+  "headlines": {
+   "Holds up so far.": 166,
+   "Not proven.": 132,
+   "Holding was better.": 2
+  },
+  "passed": {
+   "future": 1.0,
+   "holding": 0.767,
+   "luck": 0.997,
+   "tuning": 0.77,
+   "trades": 1.0,
+   "winners": 0.76,
+   "halves": 1.0,
+   "costs": 0.997
+  }
+ },
+ {
+  "group": "A real edge",
+  "case": "Clear edge, 10 years",
+  "runs": 300,
+  "right": 0.69,
+  "unsure": 0.31000000000000005,
+  "wrong": 0.0,
+  "margin": 0.05205958595440175,
+  "seen_sharpe": 1.6238072175291802,
+  "true_sharpe": 1.6372749438012517,
+  "headlines": {
+   "Holds up so far.": 207,
+   "Not proven.": 93
+  },
+  "passed": {
+   "future": 1.0,
+   "holding": 0.95,
+   "luck": 0.993,
+   "tuning": 0.727,
+   "trades": 1.0,
+   "winners": 0.977,
+   "halves": 0.997,
+   "costs": 1.0
+  }
+ },
+ {
+  "group": "A real edge",
+  "case": "Clear edge, best of 1,000 settings",
+  "runs": 100,
+  "right": 0.63,
+  "unsure": 0.25,
+  "wrong": 0.12,
+  "margin": 0.09298719927678861,
+  "seen_sharpe": 1.6392370560961846,
+  "true_sharpe": null,
+  "headlines": {
+   "Holds up so far.": 63,
+   "Not proven.": 25,
+   "Probably luck.": 12
+  },
+  "passed": {
+   "future": 1.0,
+   "holding": 1.0,
+   "luck": 0.94,
+   "tuning": 0.63,
+   "trades": 0.96,
+   "winners": 1.0,
+   "halves": 1.0,
+   "costs": 1.0
+  }
+ }
+]

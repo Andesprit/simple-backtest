@@ -4,6 +4,7 @@ import warnings
 from datetime import datetime
 from typing import List
 
+import numpy as np
 import pandas as pd
 
 from simple_backtest.strategy.base import Strategy
@@ -70,7 +71,7 @@ def validate_dataframe(
     """Validate DataFrame structure for backtesting with actionable error messages.
 
     The engine accepts one OHLC(V) series at a time. Its accounting model is
-    long-only and cash-funded; asset-specific mechanics are not inferred here.
+    cash-funded, long or short; asset-specific mechanics are not inferred here.
 
     :param data: DataFrame to validate (OHLCV format)
     :param strict: If True, raise errors; if False, warn only
@@ -79,24 +80,12 @@ def validate_dataframe(
     # Check if DataFrame
     if not isinstance(data, pd.DataFrame):
         raise DataValidationError(
-            f"Expected pandas DataFrame, got {type(data).__name__}.\n"
-            f"\n"
-            f"→ Fix: Load your data into a DataFrame:\n"
-            f"  import pandas as pd\n"
-            f"  df = pd.read_csv('data.csv', index_col=0, parse_dates=True)\n"
-            f"\n"
-            f"  Or if you have lists/arrays:\n"
-            f"  df = pd.DataFrame({{'Open': [...], 'High': [...], ...}})"
+            f"Prices must be a pandas DataFrame, got {type(data).__name__}. "
+            "For a CSV file use simple_backtest.read_prices('prices.csv')."
         )
 
     if data.empty:
-        raise DataValidationError(
-            "DataFrame is empty (0 rows).\n"
-            "\n"
-            "→ Fix: Ensure you loaded data correctly:\n"
-            "  print(df.head())  # Check if data loaded\n"
-            "  print(len(df))    # Check number of rows"
-        )
+        raise DataValidationError("The price table has no rows.")
 
     # Handle MultiIndex columns (common with yfinance)
     if isinstance(data.columns, pd.MultiIndex):
@@ -111,33 +100,14 @@ def validate_dataframe(
             else:
                 # Multiple tickers - user needs to select one
                 raise DataValidationError(
-                    f"DataFrame has MultiIndex columns with multiple tickers: {list(level_1_values)}\n"
-                    f"\n"
-                    f"The framework works with single-asset data at a time.\n"
-                    f"\n"
-                    f"→ Fix: Select a single ticker:\n"
-                    f"  # Option 1: Select by ticker name\n"
-                    f"  data = data.xs('{level_1_values[0]}', level=1, axis=1)\n"
-                    f"\n"
-                    f"  # Option 2: If you want a specific ticker\n"
-                    f"  ticker = 'AAPL'  # Replace with your ticker\n"
-                    f"  data = data.xs(ticker, level=1, axis=1)\n"
-                    f"\n"
-                    f"  # Option 3: Download single ticker from yfinance\n"
-                    f"  data = yf.download('AAPL', start='2020-01-01', end='2023-12-31')"
+                    f"The table holds several instruments: {list(level_1_values)}. A test takes "
+                    f"one: data.xs('{level_1_values[0]}', level=1, axis=1)"
                 )
         else:
             # Complex MultiIndex - provide generic error
             raise DataValidationError(
-                f"DataFrame has complex MultiIndex columns with {data.columns.nlevels} levels.\n"
-                f"\n"
-                f"Column structure: {data.columns.tolist()[:5]}...\n"
-                f"\n"
-                f"→ Fix: Flatten to single-level columns with standard OHLCV names:\n"
-                f"  # Check current structure\n"
-                f"  print(data.columns)\n"
-                f"  \n"
-                f"  # Then flatten appropriately based on your data structure"
+                f"The columns have {data.columns.nlevels} levels. Use single names: "
+                "Open, High, Low, Close."
             )
 
     # Check required columns
@@ -148,23 +118,15 @@ def validate_dataframe(
     missing_columns = [col for col in required_columns if col not in data.columns]
 
     if missing_columns:
-        col_examples = "      'open': 'Open',\n      'high': 'High',\n      'low': 'Low',\n      'close': 'Close'"
-        if require_volume or "Volume" in missing_columns:
-            col_examples += ",\n      'volume': 'Volume'"
-
+        fix = {
+            name: wanted
+            for wanted in missing_columns
+            for name in data.columns
+            if str(name).strip().lower() == wanted.lower()
+        }
+        hint = f" Rename them: data.rename(columns={fix})" if fix else ""
         raise DataValidationError(
-            f"Missing required columns: {missing_columns}\n"
-            f"\n"
-            f"Required columns: {required_columns}\n"
-            f"Your columns: {list(data.columns)}\n"
-            f"\n"
-            f"→ Fix option 1: Rename columns to match (case-sensitive!):\n"
-            f"  df.rename(columns={{\n"
-            f"{col_examples}\n"
-            f"  }}, inplace=True)\n"
-            f"\n"
-            f"→ Fix option 2: Rename all columns at once:\n"
-            f"  df.columns = {required_columns}"
+            f"Missing columns: {missing_columns}. The table has {list(data.columns)}.{hint}"
         )
 
     # Check for duplicate columns
@@ -181,45 +143,25 @@ def validate_dataframe(
         col_data = data[col]
 
         if not pd.api.types.is_numeric_dtype(col_data):
-            dtype = col_data.dtype if hasattr(col_data, "dtype") else type(col_data)
-            # Get sample values safely (handle both Series and DataFrame)
-            try:
-                sample_values = col_data.head(3).tolist()
-            except AttributeError:
-                sample_values = str(col_data.head(3))
-
             raise DataValidationError(
-                f"Column '{col}' must be numeric, got {dtype}.\n"
-                f"\n"
-                f"Current type: {dtype}\n"
-                f"Sample values: {sample_values}\n"
-                f"\n"
-                f"→ Fix: Convert to numeric:\n"
-                f"  df['{col}'] = pd.to_numeric(df['{col}'], errors='coerce')\n"
-                f"  df.dropna(inplace=True)  # Remove rows that couldn't convert"
+                f"Column '{col}' must hold numbers, got {col_data.dtype}, such as "
+                f"{col_data.iloc[0]!r}. simple_backtest.read_prices() reads a CSV file with "
+                "commas or currency signs in its numbers."
             )
 
-    # Check for missing values
+    if _is_clean(data, required_columns, cols_to_validate):
+        _warn_about_gaps(data.index)
+        return
+
+    # Something is wrong; find out what, to say it clearly.
     missing_counts = data[required_columns].isnull().sum()
     if missing_counts.any():
         nan_columns = missing_counts[missing_counts > 0].index.tolist()
-        nan_count = {col: missing_counts[col] for col in nan_columns}
 
         if strict:
             raise DataValidationError(
-                f"Found NaN values in columns: {nan_columns}\n"
-                f"\n"
-                f"NaN counts: {nan_count}\n"
-                f"Total rows: {len(data)}\n"
-                f"\n"
-                f"→ Fix option 1: Forward-fill missing values:\n"
-                f"  df.fillna(method='ffill', inplace=True)\n"
-                f"\n"
-                f"→ Fix option 2: Drop rows with NaN:\n"
-                f"  df.dropna(inplace=True)\n"
-                f"\n"
-                f"→ Fix option 3: Fill with specific value:\n"
-                f"  df.fillna(0, inplace=True)"
+                f"{int(data[required_columns].isnull().any(axis=1).sum())} of {len(data)} rows "
+                f"have no price in {nan_columns}. Remove them: data.dropna(subset={nan_columns})"
             )
         else:
             warnings.warn(
@@ -238,20 +180,8 @@ def validate_dataframe(
     if not isinstance(data.index, pd.DatetimeIndex):
         if strict:
             raise DataValidationError(
-                f"DataFrame index must be DatetimeIndex, got {type(data.index).__name__}.\n"
-                f"\n"
-                f"Current index type: {type(data.index).__name__}\n"
-                f"First few index values: {data.index[:3].tolist()}\n"
-                f"\n"
-                f"→ Fix option 1: Convert existing index to datetime:\n"
-                f"  df.index = pd.to_datetime(df.index)\n"
-                f"\n"
-                f"→ Fix option 2: Parse dates when loading CSV:\n"
-                f"  df = pd.read_csv('data.csv', index_col=0, parse_dates=True)\n"
-                f"\n"
-                f"→ Fix option 3: Set a datetime column as index:\n"
-                f"  df['Date'] = pd.to_datetime(df['Date'])\n"
-                f"  df.set_index('Date', inplace=True)"
+                f"The index must hold dates (DatetimeIndex), got {type(data.index).__name__}. "
+                "Set it: data.index = pd.to_datetime(data['Date'])"
             )
         else:
             warnings.warn(
@@ -265,13 +195,7 @@ def validate_dataframe(
         if not data.index.is_monotonic_increasing:
             if strict:
                 raise DataValidationError(
-                    f"DataFrame index must be sorted in ascending order.\n"
-                    f"\n"
-                    f"First few dates: {data.index[:3].tolist()}\n"
-                    f"Last few dates: {data.index[-3:].tolist()}\n"
-                    f"\n"
-                    f"→ Fix: Sort your data by date:\n"
-                    f"  df.sort_index(inplace=True)"
+                    "The dates are not in order. Sort them: data = data.sort_index()"
                 )
             else:
                 warnings.warn(
@@ -284,7 +208,11 @@ def validate_dataframe(
     if data.index.duplicated().any():
         duplicate_count = data.index.duplicated().sum()
         if strict:
-            raise DataValidationError(f"DataFrame has {duplicate_count} duplicate index values")
+            raise DataValidationError(
+                f"{duplicate_count} dates appear twice (duplicate index values), first "
+                f"{data.index[data.index.duplicated()][0]}. "
+                "Keep one of each: data[~data.index.duplicated(keep='last')]"
+            )
         else:
             warnings.warn(
                 f"DataFrame has {duplicate_count} duplicate index values. "
@@ -305,8 +233,8 @@ def validate_dataframe(
         invalid_count = invalid_ohlc.sum()
         if strict:
             raise DataValidationError(
-                f"DataFrame has {invalid_count} rows with invalid OHLC relationships. "
-                f"First invalid row:\n{data[invalid_ohlc].head(1)}"
+                f"{invalid_count} rows have invalid OHLC prices: an open or close outside the low "
+                f"and high, first on {data.index[invalid_ohlc][0]}."
             )
         else:
             warnings.warn(
@@ -330,19 +258,53 @@ def validate_dataframe(
             f"{negative_values[negative_values].index.tolist()}"
         )
 
-    # Check for suspicious gaps in dates (if DatetimeIndex)
-    if isinstance(data.index, pd.DatetimeIndex) and len(data) > 1:
-        date_diffs = data.index.to_series().diff()
-        median_diff = date_diffs.median()
-        large_gaps = date_diffs > median_diff * 5  # Gaps 5x larger than median
+    _warn_about_gaps(data.index)
 
-        if large_gaps.any():
-            gap_count = large_gaps.sum()
-            warnings.warn(
-                f"Found {gap_count} large gaps in date index (>5x median gap). "
-                f"This may indicate missing data.",
-                UserWarning,
-            )
+
+def _is_clean(data: pd.DataFrame, required: list[str], numeric: list[str]) -> bool:
+    """Check every rule of ``validate_dataframe`` at once, without saying which one failed."""
+    index = data.index
+    if not (isinstance(index, pd.DatetimeIndex) and index.is_monotonic_increasing):
+        return False
+    opens, highs, lows, closes = (
+        data[name].to_numpy(dtype=float, na_value=np.nan)
+        for name in ("Open", "High", "Low", "Close")
+    )
+    if not (
+        index.is_unique
+        and lows.min() > 0  # false for missing values, like every comparison below
+        and highs.max() < np.inf
+        and (lows <= opens).all()
+        and (lows <= closes).all()
+        and (opens <= highs).all()
+        and (closes <= highs).all()
+    ):
+        return False
+    if "Volume" not in numeric:
+        return True
+    volume = data["Volume"].to_numpy(dtype=float, na_value=np.nan)
+    missing = np.isnan(volume)
+    if missing.any():
+        if "Volume" in required:
+            return False
+        volume = volume[~missing]
+    return not len(volume) or bool(volume.min() >= 0 and volume.max() < np.inf)
+
+
+def _warn_about_gaps(index: pd.Index) -> None:
+    """Warn about long holes in the dates; nights, weekends, and holidays are normal."""
+    if not isinstance(index, pd.DatetimeIndex) or len(index) < 2:
+        return
+    steps = np.diff(index.to_numpy(dtype="datetime64[ns]")).astype("timedelta64[ns]")
+    typical = np.median(steps.astype(np.int64))
+    holes = int((steps.astype(np.int64) > max(typical * 5, pd.Timedelta(days=5).value)).sum())
+    if holes:
+        warnings.warn(
+            f"Found {holes} large gaps in date index (more than 5 days and 5x the usual step). "
+            f"This may indicate missing data.",
+            UserWarning,
+            stacklevel=4,
+        )
 
 
 def validate_date_range(

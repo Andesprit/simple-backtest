@@ -2,12 +2,15 @@
 
 from copy import deepcopy
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
 import pandas as pd
 
 from simple_backtest.core.serialization import write_json
 from simple_backtest.metrics.objectives import metric_is_maximized
+
+if TYPE_CHECKING:
+    from simple_backtest.report import Report
 
 
 class StrategyResult:
@@ -34,7 +37,16 @@ class StrategyResult:
         self.returns = data["returns"]
         self.errors = data.get("errors", [])
         self.order_outcomes = data.get("order_outcomes", [])
+        self.cash_flows = data.get("cash_flows", {"interest": 0.0, "borrow_fees": 0.0})
         self._metadata = deepcopy(data.get("metadata", {}))
+        # The engine, strategy, and benchmark behind this result; report() needs all three.
+        self._run: Any = None
+
+    def report(self, path: str | Path | None = None, **options: Any) -> "Report":
+        """Write one HTML page about this strategy; see ``BacktestResults.report()``."""
+        from simple_backtest.report import build_report
+
+        return build_report(self, path, **options)
 
     @property
     def metadata(self) -> Dict[str, Any]:
@@ -126,6 +138,7 @@ class StrategyResult:
             "returns": self.returns,
             "errors": self.errors,
             "order_outcomes": self.order_outcomes,
+            "cash_flows": self.cash_flows,
             "metadata": self.metadata,
         }
 
@@ -179,6 +192,44 @@ class BacktestResults:
             available = list(self._strategies.keys())
             raise KeyError(f"Strategy '{name}' not found. Available strategies: {available}")
         return self._strategies[name]
+
+    def report(
+        self,
+        path: str | Path | None = None,
+        *,
+        strategy: Optional[str] = None,
+        search: Optional[pd.DataFrame] = None,
+        title: Optional[str] = None,
+        subject: Optional[str] = None,
+        currency: str = "$",
+    ) -> "Report":
+        """Write one HTML page that tells what happened and how far to trust it.
+
+        The file needs no internet and no other files. In a notebook the page shows inline.
+
+        :param path: Where to write the page; leave out to only build it
+        :param strategy: Strategy to report on (default: the best one by Sharpe ratio, and the
+            page says it was picked)
+        :param search: The DataFrame returned by an optimizer, when the settings came from one.
+            The page then counts every version that was tried
+        :param title: Page title (default: the strategy name)
+        :param subject: What was traded, such as "Bitcoin"
+        :param currency: Symbol shown before amounts
+        :return: Report with ``verdict``, ``checks``, ``save()`` and ``open()``
+        """
+        from simple_backtest.report import build_report
+
+        chosen = self.best_strategy() if strategy is None else self.get_strategy(strategy)
+        return build_report(
+            chosen,
+            path,
+            search=search,
+            title=title,
+            subject=subject,
+            currency=currency,
+            picked_from=len(self._strategies) if strategy is None else 1,
+            others=[r for r in self._strategies.values() if r is not chosen],
+        )
 
     def list_strategies(self) -> List[str]:
         """Get list of strategy names (excluding benchmark).

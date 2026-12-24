@@ -1,9 +1,11 @@
 """Smoke and semantic checks for every visualization entry point."""
 
+import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import pytest
 
+from simple_backtest import Backtest, BacktestConfig, BuyAndHoldStrategy
 from simple_backtest.visualization.plotter import (
     create_comparison_table,
     plot_drawdowns,
@@ -87,3 +89,19 @@ def test_per_strategy_visualizations_skip_benchmark(visualization_data):
     assert list(trade_charts) == ["strategy"]
     assert len(pnl["strategy"].data) == 1
     assert len(trade_charts["strategy"].data) == 3
+
+
+def test_rolling_charts_use_the_year_and_rate_of_the_run():
+    rng = np.random.default_rng(0)
+    close = 100 * np.exp(np.cumsum(rng.normal(0, 0.01, 400)))
+    prices = pd.DataFrame(
+        {name: close for name in ("Open", "High", "Low", "Close")},
+        index=pd.date_range("2024-01-01", periods=400, freq="h"),
+    )
+    config = BacktestConfig(lookback_period=1, periods_per_year=8766, risk_free_rate=0.05)
+    results = Backtest(prices, config).run([BuyAndHoldStrategy(shares=9)])
+    metrics = results.get_strategy("BuyAndHold").metrics
+    figure = plot_rolling_metrics(results, window=399)
+    last = {trace.name: trace.y[-1] for trace in figure.data}
+    assert last["BuyAndHold (Vol)"] == pytest.approx(metrics["volatility"])
+    assert last["BuyAndHold (Sharpe)"] == pytest.approx(metrics["sharpe_ratio"])

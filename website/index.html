@@ -5,20 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta
       name="description"
-      content="Test a trading idea on historical price data with Python. Simple Backtest simulates the purchases and sales, tracks the account value, and explains every assumption."
+      content="Test a trading rule on past prices with Python. Simple Backtest writes one page that shows what would have happened, compares it with buying and holding, and says when the result is probably luck."
     />
     <!-- sRGB of --color-paper; browser chrome hints cannot read CSS custom properties. -->
     <meta name="theme-color" content="#faf7f3" />
-    <meta property="og:title" content="Simple Backtest | Test trading ideas in Python" />
+    <meta property="og:title" content="Simple Backtest | A backtest that argues back" />
     <meta
       property="og:description"
-      content="Apply your Python buy and sell rules to past prices, then inspect every simulated transaction, cash change, and result."
+      content="Test a trading rule on past prices in Python. Get one honest page: what happened, what holding would have done, and whether luck explains it."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://simple-backtest.andesprit.com/" />
-    <title>Simple Backtest | Test trading ideas in Python</title>
+    <title>Simple Backtest | A backtest that argues back</title>
     <link rel="canonical" href="https://simple-backtest.andesprit.com/" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="tokens.css" />
     <link rel="stylesheet" href="styles.css" />
     <script src="script.js" defer></script>
@@ -26,11 +27,10 @@
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
 
-    <!-- N9 · edge-aligned minimal. The empty middle is the design; no link row. -->
     <header class="nav">
       <a class="nav__wordmark" href="#top">
-        <svg class="nav__mark" viewBox="0 0 48 32" aria-hidden="true" focusable="false">
-          <path d="M2 28h10v-8h10v-8h10V4h14" />
+        <svg class="nav__mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
+          <path d="M4 15.5c2 1.6 3.6 3.8 4.8 6.2C12 14 16.5 8 24 3.5" />
         </svg>
         <span>simple-backtest</span>
       </a>
@@ -41,24 +41,19 @@
 
     <main id="main-content">
       <section class="hero" id="top" aria-labelledby="hero-title">
-        <div class="hero__copy reveal" style="--i: 0">
-          <h1 class="hero__title" id="hero-title">
-            <span>Data in.</span>
-            <span>Trades out.</span>
-            <span>Nothing hidden.</span>
-          </h1>
+        <h1 class="hero__title" id="hero-title">
+          A backtest that
+          <span class="hero__pen"
+            >argues back.<svg viewBox="0 0 600 18" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M3 11C90 5 210 4 330 7c95 2 190 3 267-2" /></svg
+          ></span>
+        </h1>
+        <div class="hero__start">
           <p class="hero__lede">
-            Simple Backtest is a Python library for testing a trading idea on historical prices
-            before risking real money. A backtest is a simulation: it applies your buy and sell
-            rules to past data, then shows what would have happened.
+            Give it past prices and a trading rule in Python. It writes one page that shows what
+            would have happened, and says when the result is probably luck.
           </p>
-          <p class="hero__definition">
-            Bring a pandas table with each period's <strong>open, high, low, and close</strong>
-            prices (volume is optional) and a <code>Strategy</code>—a small Python class that decides
-            when to buy or sell. You get every simulated transaction, every cash change, the account
-            value over time, and 20 summary measurements.
-          </p>
-          <div class="hero__actions">
+          <div>
             <div class="command">
               <span class="command__prompt" aria-hidden="true">$</span>
               <code class="command__text">pip install simple-backtest</code>
@@ -66,319 +61,143 @@
                 class="command__copy"
                 type="button"
                 data-copy="pip install simple-backtest"
-                aria-describedby="copy-status-hero"
+                aria-describedby="copy-status"
                 hidden
               >
                 Copy
               </button>
             </div>
-            <p class="command__status" id="copy-status-hero" aria-live="polite"></p>
+            <p class="command__status" id="copy-status" aria-live="polite"></p>
           </div>
-          <p class="hero__meta">
-            <span>v0.5.0</span><span>Python 3.10+</span><span>MIT</span><span>simulation only</span>
-          </p>
         </div>
-
-        <figure class="plot hero__plot reveal" style="--i: 1">
-          <p class="panel__label">
-            <span>Example: account value over time</span><span>illustrative</span>
-          </p>
-          <svg
-            class="plot__svg"
-            viewBox="0 0 760 330"
-            role="img"
-            aria-labelledby="plot-title plot-desc"
-            preserveAspectRatio="xMidYMid meet"
-          >
-            <title id="plot-title">Illustrative account value over time</title>
-            <desc id="plot-desc">
-              A made-up account value that falls early, then rises over four years. Ringed points
-              mark simulated purchases or sales. The values only demonstrate the chart format and
-              make no performance claim.
-            </desc>
-            <g class="plot__grid" aria-hidden="true">
-              <path d="M72 48H732" />
-              <path d="M72 108H732" />
-              <path d="M72 168H732" />
-              <path d="M72 228H732" />
-              <path d="M72 288H732" />
-            </g>
-            <g class="plot__axis" aria-hidden="true">
-              <path d="M72 28V288H742" />
-              <text x="16" y="54">120k</text>
-              <text x="16" y="114">110k</text>
-              <text x="16" y="174">100k</text>
-              <text x="22" y="234">90k</text>
-              <text x="22" y="294">80k</text>
-              <text x="82" y="318">2020</text>
-              <text x="260" y="318">2021</text>
-              <text x="438" y="318">2022</text>
-              <text x="616" y="318">2023</text>
-            </g>
-            <path
-              class="plot__trace"
-              pathLength="1"
-              d="M72 165H128V210H164V235H208V212H254V190H300V171H346V150H395V132H438V96H486V98H530V78H576V58H622V66H668V40H704V24H732"
-            />
-            <g class="plot__marks" aria-hidden="true">
-              <circle cx="128" cy="210" r="5" />
-              <circle cx="164" cy="235" r="5" />
-              <circle cx="208" cy="212" r="5" />
-              <circle cx="300" cy="171" r="5" />
-              <circle cx="395" cy="132" r="5" />
-              <circle cx="530" cy="78" r="5" />
-              <circle cx="668" cy="40" r="5" />
-            </g>
-          </svg>
-          <figcaption class="plot__note">
-            Made-up values to show the output format. Not a real result or return claim.
-          </figcaption>
-        </figure>
-
-        <!-- Map / Diagram macrostructure: the schematic is the page's primary composition. -->
-        <figure class="schematic reveal" style="--i: 2">
-          <figcaption class="schematic__caption">
-            From past prices to a result you can inspect.
-          </figcaption>
-
-          <div class="schematic__flow">
-            <div class="stage">
-              <h2 class="stage__label">You provide</h2>
-              <ul class="stage__list">
-                <li>past prices in pandas</li>
-                <li>buy and sell rules in Python</li>
-                <li>starting cash and costs</li>
-              </ul>
-            </div>
-
-            <span class="stage__arrow" aria-hidden="true">→</span>
-
-            <div class="stage">
-              <h2 class="stage__label">The library simulates</h2>
-              <ul class="stage__list">
-                <li>your rules, one period at a time</li>
-                <li>purchases, sales, and fees</li>
-                <li>cash and what you own</li>
-              </ul>
-            </div>
-
-            <span class="stage__arrow" aria-hidden="true">→</span>
-
-            <div class="stage">
-              <h2 class="stage__label">You can inspect</h2>
-              <ul class="stage__list">
-                <li>every simulated purchase and sale</li>
-                <li>account value over time</li>
-                <li>20 summary measurements</li>
-                <li>interactive charts</li>
-              </ul>
-            </div>
-          </div>
-
-          <!-- The floor. The instrument's limits are a structural element, not a disclaimer. -->
-          <div class="floor">
-            <h2 class="floor__label">Not simulated</h2>
-            <ul class="floor__list">
-              <li>margin or leverage</li>
-              <li>short selling</li>
-              <li>contract multipliers</li>
-              <li>funding costs</li>
-              <li>currency conversion</li>
-              <li>live broker orders</li>
-            </ul>
-          </div>
-        </figure>
       </section>
 
-      <section class="ledger" id="model" aria-labelledby="ledger-title">
-        <div class="ledger__head">
-          <h2 class="section__title" id="ledger-title">What the simulation assumes.</h2>
-          <p class="section__lede">
-            These eight rules explain how the library handles money, purchases, sales, and costs.
-            Each one is visible in the source, so you can understand exactly how a result was made.
-          </p>
+      <!-- The real page, made by scripts/make_website_report.py. Nothing in it is drawn by hand. -->
+      <section class="proof" aria-labelledby="proof-title">
+        <div class="proof__label">
+          <div>
+            <h2 id="proof-title">This page was made by the library</h2>
+            <p class="proof__caution">A test on past prices, not advice and not a promise.</p>
+          </div>
+          <a class="link" href="report.html">Open the whole report</a>
         </div>
+        <div class="proof__sheet">
+          <iframe src="report-top.html" title="Top of a real report" loading="lazy" tabindex="-1" inert></iframe>
+          <a class="proof__open" href="report.html" tabindex="-1" aria-hidden="true"></a>
+        </div>
+        <p class="proof__note">
+          A moving-average rule on real daily Bitcoin prices, March 2018 to November 2026, the best
+          of 1,013 versions. It looks wonderful. The page still says it is not proven. Past prices
+          do not promise anything.
+        </p>
+      </section>
 
-        <table class="spec" role="table">
-          <caption class="visually-hidden">
-            Simple Backtest accounting rules and their configurable options
-          </caption>
-          <tbody role="rowgroup">
-            <tr role="row">
-              <th scope="row" role="rowheader">Asset</th>
-              <td role="cell">One asset at a time, bought with available cash</td>
-              <td class="spec__note" role="cell">sales use the oldest purchases first (FIFO)</td>
-            </tr>
-            <tr role="row">
-              <th scope="row" role="rowheader">Amount</th>
-              <td role="cell">Fractional units allowed</td>
-              <td class="spec__note" role="cell"><code>shares</code> is a generic quantity</td>
-            </tr>
-            <tr role="row">
-              <th scope="row" role="rowheader">Price used</th>
-              <td role="cell">Bar open</td>
-              <td class="spec__note" role="cell"><code>open · close · typical · custom</code></td>
-            </tr>
-            <tr role="row">
-              <th scope="row" role="rowheader">Trading fee</th>
-              <td role="cell">0.1% of each purchase or sale by default</td>
-              <td class="spec__note" role="cell"><code>percentage · flat fee · tiered · custom</code></td>
-            </tr>
-            <tr role="row">
-              <th scope="row" role="rowheader">Cash</th>
-              <td role="cell">A purchase that costs more than the available cash is rejected</td>
-              <td class="spec__note" role="cell">the library reports the problem instead of changing the order</td>
-            </tr>
-            <tr role="row">
-              <th scope="row" role="rowheader">Yearly results</th>
-              <td role="cell">The dates are used to convert results to a yearly rate</td>
-              <td class="spec__note" role="cell">override with <code>periods_per_year</code></td>
-            </tr>
-            <tr role="row">
-              <th scope="row" role="rowheader">Summary</th>
-              <td role="cell">20 measurements per run</td>
-              <td class="spec__note" role="cell">returned as a Python dictionary with every result</td>
-            </tr>
-            <tr role="row">
-              <th scope="row" role="rowheader">Problems</th>
-              <td role="cell">The simulation stops and reports them by default</td>
-              <td class="spec__note" role="cell"><code>error_policy="continue"</code> records them and keeps going</td>
-            </tr>
-          </tbody>
-        </table>
+      <section class="judged" aria-labelledby="judged-title">
+        <div>
+          <h2 class="section__title" id="judged-title">We tested the verdict too.</h2>
+          <p class="section__lede">
+            We made markets where we know the truth and gave the report strategies that are worth
+            nothing: random ones, lucky ones, ones that see the future. Then we counted.
+            Being this careful has a price: about half of the clearly good ones only got “not
+            proven.” And tell it what you tried: if you hide a search of 300 versions, it can be 14.3% in
+            long rising markets.
+          </p>
+          <p class="judged__link"><a class="link" href="verdict.html">See the whole table</a></p>
+        </div>
+        <p class="judged__number"><b>1%</b> of the worthless ones were told that they hold up, in the kind where the report did worst.</p>
       </section>
 
       <section class="start" id="quick-start" aria-labelledby="start-title">
         <div class="start__copy">
-          <h2 class="section__title" id="start-title">Try it with a pandas price table.</h2>
+          <h2 class="section__title" id="start-title">Your rule, then one line.</h2>
           <p class="section__lede">
-            The package runs on your computer with data from a CSV, an API, or any other source.
-            There is no account to create and no required data provider. The result is an ordinary
-            Python object you can inspect immediately.
+            Say what you want to hold at the end of each day. The library trades it on the next bar
+            and pays the fees. Then ask for the report: one HTML file you can send to anyone.
           </p>
-          <div class="command command--inline">
-            <span class="command__prompt" aria-hidden="true">$</span>
-            <code class="command__text">pip install simple-backtest</code>
-            <button
-              class="command__copy"
-              type="button"
-              data-copy="pip install simple-backtest"
-              aria-describedby="copy-status-install"
-              hidden
-            >
-              Copy
-            </button>
-          </div>
-          <p class="command__status" id="copy-status-install" aria-live="polite"></p>
+          <p class="section__lede">
+            No data yet? Run <code>python -m simple_backtest</code> to see a report on invented
+            prices.
+          </p>
           <p class="start__links">
-            <a class="link" href="https://pypi.org/project/simple-backtest/">
-              Package on PyPI <span aria-hidden="true">↗</span>
-            </a>
-            <a class="link" href="https://github.com/Andesprit/simple-backtest#readme">
-              Read the README <span aria-hidden="true">↗</span>
-            </a>
+            <a class="link" href="https://github.com/Andesprit/simple-backtest/blob/main/docs/GUIDE.md">Read the guide</a>
+            <a class="link" href="https://github.com/Andesprit/simple-backtest/tree/main/notebooks">See the notebooks</a>
           </p>
         </div>
 
-        <div class="start__proof">
-          <div class="panel">
-            <p class="panel__label"><span>quick_start.py</span><span>Python</span></p>
-            <pre class="panel__code"><code><span class="kw">from</span> simple_backtest <span class="kw">import</span> (
-    Backtest,
-    BacktestConfig,
-    MovingAverageStrategy,
+        <div class="panel">
+          <p class="panel__label"><span>trend.py</span><span>Python</span></p>
+          <pre class="panel__code" tabindex="0" role="region" aria-label="Example code"><code><span class="kw">from</span> simple_backtest <span class="kw">import</span> (
+    Backtest, BacktestConfig, VectorStrategy,
 )
 
-strategy = MovingAverageStrategy(
-    short_window=<span class="num">10</span>,
-    long_window=<span class="num">30</span>,
-    shares=<span class="num">10</span>,
+<span class="kw">class</span> Trend(VectorStrategy):
+    <span class="kw">def</span> signals(self, data):
+        close = data[<span class="str">"Close"</span>]
+        average = close.rolling(<span class="num">100</span>).mean()
+        <span class="kw">return</span> (close &gt; average).astype(float)
+
+config = BacktestConfig(
+    initial_capital=<span class="num">10_000</span>, lookback_period=<span class="num">100</span>
 )
+results = Backtest(prices, config).run([Trend()])
 
-config = BacktestConfig.default(
-    initial_capital=<span class="num">10_000</span>
-)
-
-backtest = Backtest(data, config)
-results = backtest.run([strategy])
-
-print(results.compare())</code></pre>
-          </div>
+<mark>results.report(<span class="str">"report.html"</span>)</mark></code></pre>
         </div>
       </section>
 
-      <section class="notebooks" id="notebooks" aria-labelledby="notebooks-title">
-        <div class="notebooks__head">
-          <h2 class="section__title" id="notebooks-title">Learn with six examples.</h2>
+      <section class="speed" aria-labelledby="speed-title">
+        <p class="speed__number"><b>1,013</b> versions in <b>half a second</b></p>
+        <div>
+          <h2 class="section__title" id="speed-title">Try many. Then pay for it.</h2>
           <p class="section__lede">
-            Start with loading prices and running your first set of buy and sell rules. Each
-            notebook adds one idea, ending with tools for comparing many variations over time.
+            That is the search behind the report above: eight years of daily prices, fees included, on
+            an Apple M5 laptop. Testing many versions makes it easy to find a lucky one, so the report
+            counts every version you tried and marks the winner down for it.
           </p>
         </div>
+      </section>
 
-        <ol class="index">
-          <li>
-            <a href="https://github.com/Andesprit/simple-backtest/blob/main/notebooks/01_basic_usage.ipynb">
-              <span class="index__num">01</span>
-              <span class="index__name">Basic usage</span>
-              <span class="index__note">load data, run one strategy, read the result</span>
-            </a>
-          </li>
-          <li>
-            <a href="https://github.com/Andesprit/simple-backtest/blob/main/notebooks/02_candle_strategies.ipynb">
-              <span class="index__num">02</span>
-              <span class="index__name">Candle strategies</span>
-              <span class="index__note">buy and sell rules based on price-bar shapes</span>
-            </a>
-          </li>
-          <li>
-            <a href="https://github.com/Andesprit/simple-backtest/blob/main/notebooks/03_ta_strategies.ipynb">
-              <span class="index__num">03</span>
-              <span class="index__name">Technical analysis</span>
-              <span class="index__note">indicator-driven entries and exits</span>
-            </a>
-          </li>
-          <li>
-            <a href="https://github.com/Andesprit/simple-backtest/blob/main/notebooks/04_ml_strategies.ipynb">
-              <span class="index__num">04</span>
-              <span class="index__name">Machine learning</span>
-              <span class="index__note">use a fitted model to decide when to buy or sell</span>
-            </a>
-          </li>
-          <li>
-            <a href="https://github.com/Andesprit/simple-backtest/blob/main/notebooks/05_commission_usage.ipynb">
-              <span class="index__num">05</span>
-              <span class="index__name">Commissions</span>
-              <span class="index__note">percentage, flat, tiered, and custom costs</span>
-            </a>
-          </li>
-          <li>
-            <a href="https://github.com/Andesprit/simple-backtest/blob/main/notebooks/06_advanced_optimization.ipynb">
-              <span class="index__num">06</span>
-              <span class="index__name">Advanced optimization</span>
-              <span class="index__note">compare settings across rolling time windows</span>
-            </a>
-          </li>
-        </ol>
+      <section class="scope" id="model" aria-labelledby="scope-title">
+        <h2 class="section__title" id="scope-title">What it counts, and what it does not.</h2>
+        <div class="scope__lists">
+          <div>
+            <h3>Counted</h3>
+            <ul>
+              <li>Fees, spread and slippage on every trade</li>
+              <li>Stops, filled at the open when the price jumps past them</li>
+              <li>Short positions and the fee to borrow</li>
+              <li>Interest on idle cash</li>
+              <li>Every cent, in a list that adds up</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Not simulated</h3>
+            <ul>
+              <li>Margin calls and leverage</li>
+              <li>Several assets in one account</li>
+              <li>Futures, options and currency conversion</li>
+              <li>Taxes, and your own effect on the price</li>
+              <li>Real orders. It never connects to a broker</li>
+            </ul>
+          </div>
+        </div>
       </section>
     </main>
 
-    <!-- Ft4 · dense colophon, log-style. -->
     <footer class="colophon">
       <p class="colophon__line">
-        <span>simple-backtest 0.5.0</span>
+        <span>simple-backtest 0.6.0</span>
         <span>MIT</span>
         <span>Python 3.10+</span>
-        <span>bring your own data</span>
+        <span>your own data</span>
       </p>
       <p class="colophon__line">
-        <a class="link" href="https://pypi.org/project/simple-backtest/">pypi.org/project/simple-backtest</a>
-        <a class="link" href="https://github.com/Andesprit/simple-backtest">github.com/Andesprit/simple-backtest</a>
-        <a class="link" href="https://github.com/Andesprit/simple-backtest/issues">issues</a>
+        <a class="link" href="https://pypi.org/project/simple-backtest/">PyPI</a>
+        <a class="link" href="https://github.com/Andesprit/simple-backtest">GitHub</a>
+        <a class="link" href="https://github.com/Andesprit/simple-backtest/issues">Issues</a>
       </p>
       <p class="colophon__note">
-        Set in JetBrains Mono and Familjen Grotesk. Figures on this page are drawn, not measured, and
-        make no claim about the returns of any strategy.
+        A simulation on past prices is not advice and does not promise any future result.
       </p>
       <p class="colophon__line"><a class="andesprit-footer-link" href="https://andesprit.com" lang="en"><img class="andesprit-footer-logo" src="assets/andesprit-mark-light.svg" width="24" height="24" alt="" aria-hidden="true" /><span>copyright andesprit</span></a></p>
     </footer>

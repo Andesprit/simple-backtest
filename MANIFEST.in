@@ -8,6 +8,7 @@ recursive-include docs *.md
 prune website
 
 recursive-include simple_backtest *.py
+recursive-include simple_backtest/report/assets *
 recursive-exclude tests *
 recursive-exclude * __pycache__
 recursive-exclude * *.py[co]

@@ -2,9 +2,34 @@
 
 from typing import Any, Dict, List
 
+import numpy as np
 import pandas as pd
 
 from simple_backtest.metrics import definitions as defs
+from simple_backtest.metrics.paths import path_metrics
+
+METRICS = (
+    "total_return",
+    "cagr",
+    "volatility",
+    "sharpe_ratio",
+    "sortino_ratio",
+    "calmar_ratio",
+    "max_drawdown",
+    "max_drawdown_duration",
+    "total_trades",
+    "win_rate",
+    "avg_win",
+    "avg_loss",
+    "profit_factor",
+    "expectancy",
+    "final_value",
+    "peak_value",
+    "exposure_time",
+    "alpha",
+    "beta",
+    "information_ratio",
+)
 
 
 def calculate_metrics(
@@ -47,6 +72,18 @@ def calculate_metrics(
     if len(portfolio_values) == 0:
         return _empty_metrics()
 
+    path = _ordinary_path(
+        portfolio_values,
+        benchmark_values,
+        exposure,
+        initial_capital,
+        risk_free_rate,
+        periods_per_year,
+    )
+    if path is not None:
+        metrics = {**path, **_trade_metrics(trade_history)}
+        return {name: metrics[name] for name in METRICS}
+
     # Calculate returns
     strategy_returns = portfolio_values.pct_change().dropna()
     benchmark_returns = benchmark_values.pct_change().dropna()
@@ -70,6 +107,9 @@ def calculate_metrics(
     volatility = defs.calculate_volatility(strategy_returns, periods_per_year)
     sharpe_ratio = defs.calculate_sharpe_ratio(strategy_returns, risk_free_rate, periods_per_year)
     sortino_ratio = defs.calculate_sortino_ratio(strategy_returns, risk_free_rate, periods_per_year)
+    if exposure is not None and not exposure.any():
+        # Interest on idle cash is not skill: a run without positions has no risk to reward.
+        sharpe_ratio, sortino_ratio = 0.0, float("nan")
 
     # Drawdown metrics
     drawdown_metrics = defs.calculate_max_drawdown(portfolio_values)
@@ -77,21 +117,6 @@ def calculate_metrics(
     max_drawdown_duration = drawdown_metrics["max_drawdown_duration"]
 
     calmar_ratio = defs.calculate_calmar_ratio(cagr, max_drawdown)
-
-    # Trade statistics
-    total_trades = len([t for t in trade_history if t.get("signal") in ["buy", "sell"]])
-    win_rate = defs.calculate_win_rate(trade_history)
-
-    # Calculate average win/loss
-    sell_trades = [t for t in trade_history if t.get("signal") == "sell"]
-    wins = [t["pnl"] for t in sell_trades if t.get("pnl", 0) > 0]
-    losses = [t["pnl"] for t in sell_trades if t.get("pnl", 0) < 0]
-
-    avg_win = sum(wins) / len(wins) if wins else 0.0
-    avg_loss = sum(losses) / len(losses) if losses else 0.0
-
-    profit_factor = defs.calculate_profit_factor(trade_history)
-    expectancy = defs.calculate_expectancy(trade_history)
 
     # Portfolio metrics
     exposure_time = (
@@ -101,38 +126,83 @@ def calculate_metrics(
     )
 
     # Benchmark comparison
-    alpha_beta = defs.calculate_alpha_beta(strategy_returns, benchmark_returns, periods_per_year)
+    alpha_beta = defs.calculate_alpha_beta(
+        strategy_returns, benchmark_returns, periods_per_year, risk_free_rate
+    )
     information_ratio = defs.calculate_information_ratio(
         strategy_returns, benchmark_returns, periods_per_year
     )
 
-    return {
-        # Returns
+    metrics = {
         "total_return": total_return,
         "cagr": cagr,
-        # Risk
         "volatility": volatility,
         "sharpe_ratio": sharpe_ratio,
         "sortino_ratio": sortino_ratio,
         "calmar_ratio": calmar_ratio,
         "max_drawdown": max_drawdown,
         "max_drawdown_duration": max_drawdown_duration,
-        # Trades
-        "total_trades": total_trades,
-        "win_rate": win_rate,
-        "avg_win": avg_win,
-        "avg_loss": avg_loss,
-        "profit_factor": profit_factor,
-        "expectancy": expectancy,
-        # Portfolio
         "final_value": final_value,
         "peak_value": peak_value,
         "exposure_time": exposure_time,
-        # Benchmark
         "alpha": alpha_beta["alpha"],
         "beta": alpha_beta["beta"],
         "information_ratio": information_ratio,
+        **_trade_metrics(trade_history),
     }
+    return {name: metrics[name] for name in METRICS}
+
+
+def _trade_metrics(trade_history: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Return the statistics that need only the closed trades."""
+    exits = [t for t in trade_history if t.get("signal") in defs.EXIT_SIGNALS]
+    wins = [t["pnl"] for t in exits if t.get("pnl", 0) > 0]
+    losses = [t["pnl"] for t in exits if t.get("pnl", 0) < 0]
+    return {
+        "total_trades": sum(
+            t.get("signal") in ("buy", "sell", "short", "cover") for t in trade_history
+        ),
+        "win_rate": defs.calculate_win_rate(exits),
+        "avg_win": sum(wins) / len(wins) if wins else 0.0,
+        "avg_loss": sum(losses) / len(losses) if losses else 0.0,
+        "profit_factor": defs.calculate_profit_factor(exits),
+        "expectancy": defs.calculate_expectancy(exits),
+    }
+
+
+def _ordinary_path(
+    portfolio_values: pd.Series,
+    benchmark_values: pd.Series,
+    exposure: pd.Series | None,
+    capital: float,
+    risk_free_rate: float,
+    periods_per_year: float,
+) -> Dict[str, Any] | None:
+    """Compute the equity metrics in numpy, or None when a return would be undefined."""
+    index = portfolio_values.index
+    if (
+        len(portfolio_values) < 3
+        or not isinstance(index, pd.DatetimeIndex)
+        or not (index is benchmark_values.index or index.equals(benchmark_values.index))
+    ):
+        return None
+    values = portfolio_values.to_numpy(dtype=float)
+    benchmark = benchmark_values.to_numpy(dtype=float)
+    if not (values.min() > 0 and benchmark.min() > 0):  # also false for missing values
+        return None
+    exposed = 1.0 if exposure is None else float(exposure.to_numpy(dtype=bool).mean())
+    path = path_metrics(
+        values[:, None],
+        benchmark,
+        np.array([exposed]),
+        capital,
+        (index[-1] - index[0]).total_seconds() / (365.25 * 86400),
+        risk_free_rate,
+        periods_per_year,
+    )
+    if exposure is None:
+        path["exposure_time"] = np.zeros(1)
+    return {name: value[0].item() for name, value in path.items()}
 
 
 def _empty_metrics() -> Dict[str, float]:
@@ -141,28 +211,8 @@ def _empty_metrics() -> Dict[str, float]:
     Returns:
         Dictionary with all metric keys set to 0.0
     """
-    return {
-        "total_return": 0.0,
-        "cagr": 0.0,
-        "volatility": 0.0,
-        "sharpe_ratio": 0.0,
-        "sortino_ratio": 0.0,
-        "calmar_ratio": 0.0,
-        "max_drawdown": 0.0,
-        "max_drawdown_duration": 0,
-        "total_trades": 0,
-        "win_rate": 0.0,
-        "avg_win": 0.0,
-        "avg_loss": 0.0,
-        "profit_factor": 0.0,
-        "expectancy": 0.0,
-        "final_value": 0.0,
-        "peak_value": 0.0,
-        "exposure_time": 0.0,
-        "alpha": 0.0,
-        "beta": 0.0,
-        "information_ratio": 0.0,
-    }
+    counts = ("max_drawdown_duration", "total_trades")
+    return {name: 0 if name in counts else 0.0 for name in METRICS}
 
 
 def format_metrics(metrics: Dict[str, float]) -> str:
